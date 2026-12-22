@@ -251,24 +251,19 @@ svg .sglow,.sglow{animation:sglow 1s ease-in-out infinite}
 .card.open .front{transform:rotateY(0)}
 .card.matched .front{box-shadow:0 0 0 5px #4ade80}
 
-/* maze */
-.mz-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
-@media (orientation:landscape){.mz-wrap{flex-direction:row;gap:24px}}
-.maze{position:relative;display:grid;border-radius:20px;overflow:hidden;box-shadow:var(--shadow);background:#bbf7d0;touch-action:none}
-.cell{display:flex;align-items:center;justify-content:center;font-size:calc(var(--cs)*.7);background:#bbf7d0;position:relative;line-height:1}
-.cell.alt{background:#a7f3d0}
-.cell.wall{background:#86efac}
-.cell.seen{background:#fef9c3}
-.cell.hedge{background:#16a34a;border-radius:22%;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18),inset 0 3px 0 rgba(255,255,255,.18)}
-.pad .h{grid-column:3;grid-row:1;background:#fef9c3}
-.cell.near::after{content:'';position:absolute;inset:30%;border-radius:50%;background:rgba(255,255,255,.7)}
-.cell.hint{background:#fde68a!important}
-.cell.hint::after{content:'🐾';position:absolute;inset:auto;font-size:calc(var(--cs)*.4);background:none;opacity:.8}
-.mz-me{position:absolute;display:flex;align-items:center;justify-content:center;font-size:calc(var(--cs)*.78);transition:left .16s ease,top .16s ease;z-index:3;pointer-events:none}
-.pad{display:grid;grid-template-columns:repeat(3,80px);grid-template-rows:repeat(2,80px);gap:8px}
-.pad button{width:80px;height:80px;border-radius:24px;background:#fff;font-size:38px;box-shadow:0 5px 0 rgba(0,0,0,.12)}
-.pad button:active{transform:translateY(3px)}
-.pad .u{grid-column:2;grid-row:1}.pad .l{grid-column:1;grid-row:2}.pad .d{grid-column:2;grid-row:2}.pad .r{grid-column:3;grid-row:2}
+/* maze (path style) */
+.mz-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+@media (orientation:landscape){.mz-wrap{flex-direction:row;gap:20px}}
+.mz-board{position:relative;flex:none;border-radius:18px;overflow:hidden;box-shadow:var(--shadow);touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
+.mz-board svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.mz-deco,.mz-goal,.mz-me,.mz-paw{position:absolute;display:flex;align-items:center;justify-content:center;pointer-events:none;line-height:1}
+.mz-deco{font-size:calc(var(--cs)*.42);transform:translate(-50%,-50%);filter:drop-shadow(0 2px 1px rgba(0,0,0,.25))}
+.mz-goal{font-size:calc(var(--cs)*.68);z-index:2;animation:float 1.6s ease-in-out infinite}
+.mz-me{font-size:calc(var(--cs)*.8);z-index:3;transition:left .14s ease,top .14s ease;filter:drop-shadow(0 3px 2px rgba(0,0,0,.3))}
+.mz-me.fast{transition:left .06s linear,top .06s linear}
+.mz-paw{font-size:calc(var(--cs)*.42);z-index:1;opacity:.9;animation:qpulse 1s ease-in-out infinite}
+.mz-hint{flex:none;width:64px;height:64px;border-radius:50%;background:#fef9c3;font-size:32px;box-shadow:0 5px 0 rgba(0,0,0,.12)}
+.mz-hint:active{transform:translateY(3px)}
 
 /* water sort */
 .ws{display:flex;flex-direction:column;align-items:center;gap:18px;width:100%}
@@ -1090,60 +1085,58 @@ function genShape2(l){
 }
 
 /* =====================================================================
-   MODULE 6 – LITTLE MAZE   (every maze is BFS-verified solvable)
+   MODULE 6 – LITTLE MAZE   (path-style mazes: an animal walks the roads to its treat; every maze BFS-verified)
    ===================================================================== */
-// k = rooms per side -> grid n = 2k-1 ; s = stars ; key = key+gate ; c = candidates (keep longest route)
-const MZ = [{k:3,c:6},{k:4,c:6},{k:4,s:1,c:6},{k:5,c:8},{k:5,s:1,c:8},{k:5,key:1,c:8},{k:6,c:8},{k:6,s:2,c:10},{k:6,key:1,s:1,c:10},{k:6,key:1,s:2,c:16},
-  /* gold 11–20: 7×7 rooms (13×13 grid) – the largest that stays tappable on a phone */
-  {k:7,c:10},{k:7,s:2,c:10},{k:7,key:1,c:12},{k:7,s:3,c:12},{k:7,key:1,s:2,c:14},{k:7,s:4,c:14},{k:7,key:1,s:3,c:16},{k:7,key:1,s:3,c:24},{k:7,key:1,s:4,c:20},{k:7,key:1,s:4,c:30}];
-const GOALS = [['🎁','present'],['🏠','house'],['🍰','cake'],['🧸','teddy bear'],['🍦','ice cream']];
-function mzNb(n,k){ const r=Math.floor(k/n),c=k%n,o=[]; if(r>0)o.push(k-n); if(r<n-1)o.push(k+n); if(c>0)o.push(k-1); if(c<n-1)o.push(k+1); return o; }
-function mzBfs(n,walls,s,g){
+// R×C rooms (landscape: C = long side; drawn transposed in portrait) ; c = candidates (keep the longest route)
+const MZ = [{R:3,C:4,c:6},{R:3,C:5,c:6},{R:4,C:5,c:6},{R:4,C:6,c:8},{R:5,C:6,c:8},{R:5,C:7,c:8},{R:5,C:8,c:8},{R:6,C:7,c:10},{R:6,C:8,c:10},{R:6,C:8,c:14},
+  /* gold 11–20: bigger and bigger – difficulty comes from size, like a maze book */
+  {R:6,C:8,c:12},{R:7,C:9,c:12},{R:7,C:10,c:12},{R:8,C:10,c:14},{R:8,C:11,c:14},{R:9,C:12,c:16},{R:9,C:13,c:16},{R:10,C:14,c:18},{R:10,C:15,c:20},{R:11,C:16,c:24}];
+const PAIRS = [['🐭','mouse','🧀','cheese'],['🐰','bunny','🥕','carrot'],['🐝','bee','🌻','sunflower'],['🐵','monkey','🍌','banana'],['🐻','bear','🍯','honey'],
+  ['🐿️','squirrel','🌰','nut'],['🐧','penguin','🐟','fish'],['🦋','butterfly','🌸','flower'],['🐔','hen','🌽','corn'],['🐶','puppy','🎾','ball'],
+  ['🐱','kitten','🥛','milk'],['🐢','turtle','🍓','strawberry'],['🐘','elephant','🍉','watermelon'],['🐨','koala','🌿','leaves']];
+// ground, path edge, path fill, pattern (dash colour / plank seams), trail, decorations
+const MZ_THEMES = {
+  road:  {bg:'#5f9e3c',dot:'#6fae48',edge:'#f8fafc',fill:'#4b5563',dash:'#facc15',trail:'#ef4444',deco:['🌳','🌲','🍁']},
+  garden:{bg:'#84cc16',dot:'#9ad62a',edge:'#a16207',fill:'#e9c88a',trail:'#dc2626',deco:['🌷','🌼','🌳']},
+  bridge:{bg:'#38bdf8',dot:'#4cc7fb',edge:'#78350f',fill:'#c08443',plank:'#7c4a1e',trail:'#facc15',deco:['🪷','🐟','🪷']},
+  snow:  {bg:'#bae6fd',dot:'#cdeefe',edge:'#7dd3fc',fill:'#ffffff',trail:'#2563eb',deco:['🌲','⛄','❄️']},
+  candy: {bg:'#f9a8d4',dot:'#fbb6dc',edge:'#db2777',fill:'#fdf2f8',dash:'#f472b6',trail:'#7c3aed',deco:['🍭','🍬','🧁']},
+  night: {bg:'#1e1b4b',dot:'#28246a',edge:'#818cf8',fill:'#312e81',dash:'#c7d2fe',trail:'#facc15',deco:['⭐','🪐','🌙']}
+};
+const MZ_D = [[-1,0,1],[0,1,2],[1,0,4],[0,-1,8]]; // dr, dc, bit  (N E S W)
+const MZ_OPP = {1:4,2:8,4:1,8:2};
+/* perfect maze (recursive backtracker): one unique route, real dead ends */
+function carveRooms(R,C){
+  const open=new Array(R*C).fill(0), seen=new Set([0]), st=[0];
+  while(st.length){
+    const k=st[st.length-1], r=Math.floor(k/C), c=k%C;
+    const nb=shuffle(MZ_D.slice()).map(([dr,dc,b])=>[r+dr,c+dc,b]).filter(([a,b])=>a>=0&&b>=0&&a<R&&b<C&&!seen.has(a*C+b));
+    if(!nb.length){ st.pop(); continue; }
+    const [a,b,bit]=nb[0], m=a*C+b; open[k]|=bit; open[m]|=MZ_OPP[bit]; seen.add(m); st.push(m);
+  }
+  return open;
+}
+function mzNext(C,open,k){ const r=Math.floor(k/C), c=k%C; return MZ_D.filter(d=>open[k]&d[2]).map(([dr,dc])=>(r+dr)*C+c+dc); }
+function mzDist(C,open,s){ const d=new Map([[s,0]]), q=[s]; while(q.length){ const k=q.shift(); for(const m of mzNext(C,open,k)) if(!d.has(m)){ d.set(m,d.get(k)+1); q.push(m); } } return d; }
+function mzPath(C,open,s,g){
   const prev=new Map([[s,-1]]), q=[s];
   while(q.length){ const k=q.shift(); if(k===g){ const p=[]; let x=g; while(x!==-1){p.push(x); x=prev.get(x);} return p.reverse(); }
-    for(const m of mzNb(n,k)) if(!walls.has(m)&&!prev.has(m)){ prev.set(m,k); q.push(m); } }
+    for(const m of mzNext(C,open,k)) if(!prev.has(m)){ prev.set(m,k); q.push(m); } }
   return null;
 }
-function mzReach(n,walls,s){ const seen=new Set([s]), q=[s]; while(q.length){ const k=q.shift(); for(const m of mzNb(n,k)) if(!walls.has(m)&&!seen.has(m)){ seen.add(m); q.push(m); } } return seen; }
-/* perfect maze (recursive backtracker): rooms at even coords, one unique route, real dead ends */
-function carveMaze(k){
-  const n=2*k-1, walls=new Set();
-  for(let r=0;r<n;r++) for(let c=0;c<n;c++) if(r%2||c%2) walls.add(r*n+c);
-  const seen=new Set([0]), st=[[0,0]];
-  while(st.length){
-    const [r,c]=st[st.length-1];
-    const nb=shuffle([[0,1],[1,0],[0,-1],[-1,0]]).map(([dr,dc])=>[r+dr,c+dc]).filter(([a,b])=>a>=0&&b>=0&&a<k&&b<k&&!seen.has(a*k+b));
-    if(!nb.length){ st.pop(); continue; }
-    const [a,b]=nb[0]; seen.add(a*k+b); walls.delete((r+a)*n+(c+b)); st.push([a,b]);
-  }
-  return {n,walls};
-}
 function genMaze(l){
-  const c=MZ[l]; let best=null;
-  for(let a=0; a<c.c || (!best && a<400); a++){
-    const {n,walls}=carveMaze(c.k), N=n*n, goal=N-1;
-    const sp=mzBfs(n,walls,0,goal), onPath=new Set(sp);
-    const dead=[...Array(N).keys()].filter(x=>x!==0&&x!==goal&&!walls.has(x)&&mzNb(n,x).filter(m=>!walls.has(m)).length===1&&!onPath.has(x));
-    let key=-1, gate=-1;
-    if(c.key){ // gate on a corridor cell in the 2nd half of the route; key in a dead end on the start side
-      const corr=sp.map((x,i)=>[x,i]).filter(([x,i])=>i>=sp.length*.5&&i<=sp.length*.85&&(Math.floor(x/n)%2||x%n%2)).map(([x])=>x);
-      for(const g of shuffle(corr)){ const side=mzReach(n,new Set([...walls,g]),0); const ks=dead.filter(d=>side.has(d)&&(mzBfs(n,walls,0,d)||[]).length>=n);
-        if(ks.length){ gate=g; key=pick(ks); break; } }
-      if(gate<0) continue;
-    }
-    const pool=shuffle(dead.filter(d=>d!==key)); if(pool.length<(c.s||0)) continue;
-    const stars=pool.slice(0,c.s||0);
-    if(!best || sp.length>best.sp.length) best={n,walls,sp,key,gate,stars};
+  const cf=MZ[l], {R,C}=cf; let best=null;
+  for(let a=0;a<cf.c;a++){
+    const open=carveRooms(R,C);
+    const edge=[...Array(R*C).keys()].filter(k=>{ const r=Math.floor(k/C), c=k%C; return r===0||c===0||r===R-1||c===C-1; });
+    const start=pick(edge), d=mzDist(C,open,start); let goal=start;
+    d.forEach((v,k)=>{ if(v>d.get(goal)) goal=k; });
+    if(!best || d.get(goal)>best.len) best={open,start,goal,len:d.get(goal)};
   }
-  const {n,walls,sp,key,gate,stars}=best, [ge,gn]=pick(GOALS), s=stars.length;
-  const starTxt = s===1 ? 'the ⭐' : `${s} ⭐`, starSay = s===1 ? 'the star' : `all ${NUMW[s]} stars`;
-  let prompt, say;
-  if(key>=0 && s){ prompt=`Get the 🔑 and ${starTxt}, then the ${gn}!`; say=`Find the key to open the gate, collect ${starSay}, then go to the ${gn}!`; }
-  else if(key>=0){ prompt=`Find the 🔑 to open the 🚪, then the ${gn}!`; say=`The gate is locked! Find the key to open the gate, then go to the ${gn}!`; }
-  else if(s){ prompt=`Collect ${starTxt}, then go to the ${gn}!`; say=`Collect ${starSay}, then go to the ${gn}! Watch out for dead ends!`; }
-  else { prompt=`Find the way to the ${gn}!`; say=`Find the way to the ${gn}! Tap a square next to you, or use the arrows.`; }
-  return { type:'maze', n, walls:[...walls], goal:n*n-1, stars, key, gate, goalE:ge, prompt, say,
-    sig:ge+[...walls].sort((x,y)=>x-y).join(','), meta:{sp} };
+  const pair=pick(PAIRS), theme=pick(Object.keys(MZ_THEMES)), [ae,an,ge,gn]=pair;
+  return { type:'maze', R, C, open:best.open, start:best.start, goal:best.goal, pair, theme,
+    prompt:`Help the ${ae} get to the ${ge}!`, say:`Help the ${an} find the ${gn}! Drag with your finger along the path.`,
+    sig:ae+theme+best.open.join(''), meta:{len:best.len} };
 }
 
 /* =====================================================================
@@ -1595,7 +1588,7 @@ const MODULES = [
   {id:'odd',name:'Odd One Out',icon:'🔍',color:'#0ea5e9',intro:'Find the one that does not belong!',gen:genOdd},
   {id:'count',name:'Count & Compare',icon:'🔢',color:'#f59e0b',intro:"Let's count together!",gen:genCount},
   {id:'shape',name:'Shape & Colour',icon:'🔺',color:'#10b981',intro:'Find shapes and colours, and build pictures!',gen:genShape,rounds:l=>[5,5,5,5,5,5,5,5,4,3, 5,5,5,5,5,5,3,3,3,4][l]},
-  {id:'maze',name:'Little Maze',icon:'🧭',color:'#65a30d',intro:'Help your buddy find the way!',gen:genMaze,rounds:l=>l<3?3:l<16?2:1},
+  {id:'maze',name:'Little Maze',icon:'🧭',color:'#65a30d',intro:'Drag the animal to its treat!',gen:genMaze,rounds:l=>l<3?3:l<16?2:1},
   {id:'seq',name:'Sequence Story',icon:'📖',color:'#ec4899',intro:'Put the pictures in the right order!',gen:genSeq},
   {id:'know',name:'Smart Knowledge',icon:'🌍',color:'#6366f1',intro:'Animals, fruits, letters, numbers and more!',gen:genKnow},
   {id:'sort',name:'Logic Sorting',icon:'🧺',color:'#14b8a6',intro:'Put each thing in the right basket!',gen:genSort,rounds:l=>l<10?2:3},
@@ -1647,7 +1640,7 @@ const Store = {
 };
 
 /* TEST EXPORT (headless checks) – stop here when testing */
-if(TEST){ W.BI={MODULES,STICKERS,LEVELS,TIER,FIRST,PLAY,Store,mzBfs,wsSolve,wsPour,wsCanPour,wsSolved,wbPartition,wbKey,WB_LV,WB_SHAPES,MZ,WS_LV,SH_LV,MEM_LV,emKey,art}; return; }
+if(TEST){ W.BI={MODULES,STICKERS,LEVELS,TIER,FIRST,PLAY,Store,mzPath,mzDist,genMaze,PAIRS,MZ_THEMES,wsSolve,wsPour,wsCanPour,wsSolved,wbPartition,wbKey,WB_LV,WB_SHAPES,MZ,WS_LV,SH_LV,MEM_LV,emKey,art}; return; }
 
 /* =====================================================================
    VOICE (speechSynthesis)
@@ -1973,61 +1966,101 @@ RENDER.build = (r,area,api)=>{
   board.addEventListener('click',e=>{ const se=e.target.closest('.slot'); if(!se||!sel||filled.has(+se.dataset.s)||Game.busy) return; tryPlace(sel,se); });
 };
 
-/* -- maze -- */
+/* -- maze (path style: drag the animal along the roads to its treat) -- */
 RENDER.maze = (r,area,api)=>{
-  const n=r.n, walls=new Set(r.walls), big=n>=9, starsLeft=new Set(r.stars), deadSaid=new Set();
-  let pos=0, hasKey=r.key<0, gateOpen=r.gate<0, bumps=0, moving=false;
-  let cells=''; for(let k=0;k<n*n;k++){ const rr=Math.floor(k/n), cc=k%n, w=walls.has(k);
-    const inner = w ? (big?'':((rr*7+cc*3)%2?'🌳':'🌲')) : k===r.goal ? r.goalE : starsLeft.has(k) ? '⭐' : k===r.key ? '🔑' : k===r.gate ? '🚪' : '';
-    cells+=`<div class="cell ${(rr+cc)%2?'alt':''} ${w?'wall':''} ${w&&big?'hedge':''} ${k===0?'seen':''}" data-k="${k}">${inner?art(inner):''}</div>`; }
-  area.innerHTML=`<div class="mz-wrap"><div class="maze" style="grid-template-columns:repeat(${n},1fr);grid-template-rows:repeat(${n},1fr)">${cells}<div class="mz-me">${art(Store.data.avatar)}</div></div>
-    <div class="pad"><button class="u" data-d="-1,0" aria-label="up">⬆️</button><button class="h" aria-label="hint">💡</button><button class="l" data-d="0,-1" aria-label="left">⬅️</button><button class="d" data-d="1,0" aria-label="down">⬇️</button><button class="r" data-d="0,1" aria-label="right">➡️</button></div></div>`;
-  const mz=area.querySelector('.maze'), me=mz.querySelector('.mz-me'), cellEls=[...mz.querySelectorAll('.cell')];
-  let cs=60;
-  const place=()=>{ me.style.left=(pos%n)*cs+'px'; me.style.top=Math.floor(pos/n)*cs+'px'; me.style.width=cs+'px'; me.style.height=cs+'px'; };
-  const fit=()=>{ const land=innerWidth>innerHeight, AW=area.clientWidth-24, AH=area.clientHeight-20;
-    const size=Math.max(180,Math.floor(land?Math.min(AH,AW-290,620):Math.min(AW,AH-185,560))); cs=size/n;
-    mz.style.width=size+'px'; mz.style.height=size+'px'; mz.style.setProperty('--cs',cs+'px'); place(); };
-  const near=()=>{ cellEls.forEach(c=>c.classList.remove('near')); mzNb(n,pos).forEach(k=>{ if(!walls.has(k)) cellEls[k].classList.add('near'); }); };
-  fit(); near(); addEventListener('resize',fit); api.onClean(()=>removeEventListener('resize',fit));
-  const clearHint=()=>cellEls.forEach(c=>c.classList.remove('hint'));
-  const wallsNow=()=>{ const w=new Set(walls); if(!gateOpen) w.add(r.gate); return w; };
-  const hint=()=>{ clearHint();
-    const targets = !hasKey ? [r.key] : starsLeft.size ? [...starsLeft] : [r.goal];
-    let best=null; for(const t of targets){ const p=mzBfs(n,wallsNow(),pos,t); if(p&&(!best||p.length<best.length)) best=p; }
-    (best||[]).slice(1,5).forEach(k=>cellEls[k].classList.add('hint')); Voice.say('Follow the paw prints!'); };
-  const clearCell=k=>{ const e=cellEls[k].querySelector('.em'); if(e) e.remove(); };
-  const arrive=()=>{
-    if(pos===r.key && !hasKey){ hasKey=true; clearCell(pos); clearHint(); api.part(me,'You found the key! Now open the gate!'); return; }
-    if(starsLeft.has(pos)){ starsLeft.delete(pos); clearCell(pos); clearHint(); api.part(me,starsLeft.size?'A star! Find the next one!':(hasKey||r.gate<0?'You got all the stars! Now go to the end!':'You got the star!')); return; }
-    if(pos===r.goal){ if(starsLeft.size){ Voice.say(starsLeft.size>1?'Collect all the stars first!':'Get the star first!'); return; } api.ok(cellEls[r.goal]); return; }
-    const open=mzNb(n,pos).filter(m=>!walls.has(m)).length;
-    if(open===1 && pos!==0 && !deadSaid.has(pos)){ deadSaid.add(pos); Voice.say('Oops, a dead end! Turn around.'); }
+  const {R,C,open,start,goal}=r, T=MZ_THEMES[r.theme], [ae,an,ge]=r.pair;
+  // decorations sit on the inner room corners (always between paths); chosen once in maze coordinates
+  const deco=[]; for(let i=1;i<R;i++) for(let j=1;j<C;j++) if(Math.random()<.45) deco.push([i,j,pick(T.deco)]);
+  let pos=start, trail=[start], bumps=0, moving=false, drag=false, lastBump=-1, tr=null, VR=R, VC=C;
+  const deadSaid=new Set();
+  area.innerHTML=`<div class="mz-wrap"><div class="mz-board"></div><button class="mz-hint" aria-label="hint">💡</button></div>`;
+  const board=area.querySelector('.mz-board'), hintB=area.querySelector('.mz-hint');
+  let me, goalEl, trailEl, pawBox;
+  const view=k=>{ const rr=Math.floor(k/C), cc=k%C; return tr?[cc,rr]:[rr,cc]; };       // room -> [view row, view col]
+  const ctr=k=>{ const [vr,vc]=view(k); return [vc*100+50, vr*100+50]; };
+  const at=(el,k)=>{ const [vr,vc]=view(k); el.style.left=vc/VC*100+'%'; el.style.top=vr/VR*100+'%'; el.style.width=100/VC+'%'; el.style.height=100/VR+'%'; };
+  const drawTrail=()=>trailEl.setAttribute('points',trail.map(k=>ctr(k).join(',')).join(' '));
+  const build=()=>{
+    VR=tr?C:R; VC=tr?R:C;
+    let d=''; for(let k=0;k<R*C;k++) for(const bit of [2,4]) if(open[k]&bit){ const m=bit===2?k+1:k+C, [x1,y1]=ctr(k), [x2,y2]=ctr(m); d+=`M${x1} ${y1}L${x2} ${y2}`; }
+    const W=VC*100, H=VR*100;
+    board.innerHTML=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+      <defs><pattern id="mzdot" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="18" cy="28" r="5" fill="${T.dot}"/><circle cx="72" cy="78" r="6" fill="${T.dot}"/><circle cx="60" cy="14" r="3" fill="${T.dot}"/><circle cx="30" cy="80" r="3" fill="${T.dot}"/></pattern></defs>
+      <rect width="${W}" height="${H}" fill="${T.bg}"/><rect width="${W}" height="${H}" fill="url(#mzdot)"/>
+      <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d="${d}" stroke="rgba(0,0,0,.18)" stroke-width="56" transform="translate(0 5)"/>
+        <path d="${d}" stroke="${T.edge}" stroke-width="56"/>
+        <path d="${d}" stroke="${T.fill}" stroke-width="44"/>
+        ${T.plank?`<path d="${d}" stroke="${T.plank}" stroke-width="44" stroke-linecap="butt" stroke-dasharray="4 13"/>`:''}
+        ${T.dash?`<path d="${d}" stroke="${T.dash}" stroke-width="4" stroke-linecap="butt" stroke-dasharray="12 14"/>`:''}
+        <circle cx="${ctr(goal)[0]}" cy="${ctr(goal)[1]}" r="30" fill="#fff" opacity=".55"/>
+        <polyline class="mz-trail" stroke="${T.trail}" stroke-width="14" opacity=".9"/>
+      </g></svg>`+
+      deco.map(([i,j,e])=>{ const [y,x]=tr?[j,i]:[i,j]; return `<span class="mz-deco" style="left:${x/VC*100}%;top:${y/VR*100}%">${art(e)}</span>`; }).join('')+
+      `<div class="mz-paws"></div><div class="mz-goal">${art(ge)}</div><div class="mz-me">${art(ae)}</div>`;
+    me=board.querySelector('.mz-me'); goalEl=board.querySelector('.mz-goal'); trailEl=board.querySelector('.mz-trail'); pawBox=board.querySelector('.mz-paws');
+    at(goalEl,goal); at(me,pos); drawTrail();
   };
+  const fit=()=>{
+    const land=innerWidth>innerHeight;
+    if(tr!==!land){ tr=!land; build(); }
+    const AW=area.clientWidth-24-(land?88:0), AH=area.clientHeight-20-(land?0:84);
+    const cs=Math.max(22,Math.min(90,Math.floor(Math.min(AW/VC,AH/VR))));
+    board.style.width=cs*VC+'px'; board.style.height=cs*VR+'px'; board.style.setProperty('--cs',cs+'px');
+  };
+  fit(); addEventListener('resize',fit); api.onClean(()=>removeEventListener('resize',fit));
+  const clearHint=()=>{ pawBox.innerHTML=''; };
+  const hint=()=>{ clearHint();
+    (mzPath(C,open,pos,goal)||[]).slice(1,5).forEach(k=>{ const p=document.createElement('span'); p.className='mz-paw'; p.dataset.k=k; p.innerHTML=art('🐾'); at(p,k); pawBox.appendChild(p); });
+    Voice.say('Follow the paw prints!'); };
+  const bump=(slip)=>{ Sound.play('bump'); anim(me,'wobble'); if(slip) api.slip(.2); if(++bumps>=3){ bumps=0; hint(); } };
+  const arrive=()=>{
+    if(pos===goal){ drag=false; moving=false; clearHint(); anim(me,'bounce'); api.ok(goalEl); return; }
+    const exits=MZ_D.filter(d=>open[pos]&d[2]).length;
+    if(exits===1 && pos!==start && !deadSaid.has(pos)){ deadSaid.add(pos); Voice.say('Oops, a dead end! Turn around.'); }
+  };
+  // one room in maze direction (dr,dc); backtracking onto the previous room erases the trail
   const step=(dr,dc)=>{
     if(Game.busy) return false;
-    const rr=Math.floor(pos/n)+dr, cc=pos%n+dc, k=rr*n+cc;
-    if(rr<0||cc<0||rr>=n||cc>=n||walls.has(k)){ Sound.play('bump'); anim(me,'wobble'); bumps++; api.slip(.2);
-      if(bumps>=3){ bumps=0; hint(); } return false; }
-    if(k===r.gate && !gateOpen){
-      if(!hasKey){ Sound.play('bump'); anim(me,'wobble'); anim(cellEls[k],'wobble'); Voice.say('The gate is locked. Find the key!'); return false; }
-      gateOpen=true; clearCell(k); Sound.play('chime'); sparkle(cellEls[k],5); Voice.say('The gate is open!');
+    const d=MZ_D.find(x=>x[0]===dr&&x[1]===dc); if(!d || !(open[pos]&d[2])) return false;
+    const m=pos+dr*C+dc;
+    if(trail.length>1 && trail[trail.length-2]===m) trail.pop(); else trail.push(m);
+    pos=m; at(me,pos); drawTrail(); Sound.play('step');
+    const paw=pawBox.querySelector(`[data-k="${m}"]`); if(paw) paw.remove();
+    arrive(); return true;
+  };
+  const roomAt=e=>{ const b=board.getBoundingClientRect();
+    const vc=Math.min(VC-1,Math.max(0,Math.floor((e.clientX-b.left)/b.width*VC))), vr=Math.min(VR-1,Math.max(0,Math.floor((e.clientY-b.top)/b.height*VR)));
+    return tr ? vc*C+vr : vr*C+vc; };
+  // follow the finger: walk room by room toward it through open paths only
+  const walkTo=t=>{
+    for(let n=0;n<R+C&&pos!==t&&!Game.busy;n++){
+      const rr=Math.floor(pos/C), cc=pos%C, dr=Math.sign(Math.floor(t/C)-rr), dc=Math.sign(t%C-cc);
+      const tries=Math.abs(Math.floor(t/C)-rr)>=Math.abs(t%C-cc) ? [[dr,0],[0,dc]] : [[0,dc],[dr,0]];
+      if(!tries.some(([a,b])=>(a||b)&&step(a,b))){ if(t!==lastBump){ lastBump=t; bump(false); } return; }
     }
-    pos=k; place(); near(); Sound.play('step'); cellEls[k].classList.add('seen'); cellEls[k].classList.remove('hint'); arrive(); return true;
+    lastBump=-1;
   };
-  const slideTo=k=>{ // straight line slide to a tapped cell
-    if(moving) return; const r0=Math.floor(pos/n), c0=pos%n, r1=Math.floor(k/n), c1=k%n;
-    if(r0!==r1&&c0!==c1){ anim(me,'wobble'); Sound.play('bump'); return; }
-    const dr=Math.sign(r1-r0), dc=Math.sign(c1-c0); let steps=Math.abs(r1-r0)+Math.abs(c1-c0);
-    moving=true; const go=()=>{ if(steps--<=0||!step(dr,dc)||Game.busy){ moving=false; return; } later(go,170); }; go();
+  const slideTo=k=>{ // tap a room in a straight line: slide there
+    if(moving) return; const r0=Math.floor(pos/C), c0=pos%C, r1=Math.floor(k/C), c1=k%C;
+    if(r0!==r1&&c0!==c1){ bump(false); return; }
+    const dr=Math.sign(r1-r0), dc=Math.sign(c1-c0); let n=Math.abs(r1-r0)+Math.abs(c1-c0);
+    moving=true; const go=()=>{ if(n--<=0||!step(dr,dc)){ if(n>=0&&!Game.busy) bump(true); moving=false; return; } later(go,150); }; go();
   };
-  cellEls.forEach((c,k)=>c.addEventListener('click',()=>{ if(k!==pos) slideTo(k); }));
-  area.querySelectorAll('.pad button[data-d]').forEach(b=>b.addEventListener('click',()=>{ const [dr,dc]=b.dataset.d.split(',').map(Number); step(dr,dc); }));
-  area.querySelector('.pad .h').addEventListener('click',()=>{ if(Game.busy) return; api.slip(.3); bumps=0; hint(); });
-  let sx=0, sy=0; mz.addEventListener('pointerdown',e=>{ sx=e.clientX; sy=e.clientY; });
-  mz.addEventListener('pointerup',e=>{ const dx=e.clientX-sx, dy=e.clientY-sy; if(Math.hypot(dx,dy)<40) return;
-    if(Math.abs(dx)>Math.abs(dy)) step(0,Math.sign(dx)); else step(Math.sign(dy),0); });
-  const key=e=>{ const m={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]}[e.key]; if(m){ e.preventDefault(); step(m[0],m[1]); } };
+  board.addEventListener('pointerdown',e=>{
+    if(Game.busy||moving) return; e.preventDefault();
+    const k=roomAt(e), rr=Math.floor(k/C), cc=k%C, pr=Math.floor(pos/C), pc=pos%C;
+    if(k!==pos && trail.includes(k)){ while(pos!==k && trail.length>1){ const p=trail[trail.length-2]; step(Math.floor(p/C)-Math.floor(pos/C), p%C-pos%C); } }
+    else if(Math.abs(rr-pr)+Math.abs(cc-pc)>1){ slideTo(k); return; }
+    drag=true; me.classList.add('fast'); try{ board.setPointerCapture(e.pointerId); }catch(_){}
+    walkTo(k);
+  });
+  board.addEventListener('pointermove',e=>{ if(drag) walkTo(roomAt(e)); });
+  const up=()=>{ drag=false; lastBump=-1; me.classList.remove('fast'); };
+  board.addEventListener('pointerup',up); board.addEventListener('pointercancel',up);
+  hintB.addEventListener('click',()=>{ if(Game.busy) return; api.slip(.3); bumps=0; hint(); });
+  const key=e=>{ const m={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]}[e.key]; if(!m) return; e.preventDefault();
+    const [a,b]=tr?[m[1],m[0]]:m; if(!step(a,b)&&!Game.busy) bump(true); };
   addEventListener('keydown',key); api.onClean(()=>removeEventListener('keydown',key));
 };
 
