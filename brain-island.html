@@ -265,28 +265,91 @@ svg .sglow,.sglow{animation:sglow 1s ease-in-out infinite}
 .mz-hint{flex:none;width:64px;height:64px;border-radius:50%;background:#fef9c3;font-size:32px;box-shadow:0 5px 0 rgba(0,0,0,.12)}
 .mz-hint:active{transform:translateY(3px)}
 
-/* balloon shooter */
+/* balloon shooter: four worlds */
+#scr-game[data-w=sky]{background:linear-gradient(#7dd3fc,#e0f2fe 70%,#bbf7d0)}
+#scr-game[data-w=sea]{background:linear-gradient(#67e8f9,#0891b2 55%,#155e75)}
+#scr-game[data-w=space]{background:linear-gradient(#0f172a,#312e81 70%,#4c1d95)}
+#scr-game[data-w=fair]{background:linear-gradient(#1e1b4b,#581c87 65%,#9d174d)}
+#scr-game[data-w=sea] .prompt,#scr-game[data-w=space] .prompt,#scr-game[data-w=fair] .prompt{color:#fff;text-shadow:0 2px 4px rgba(0,0,0,.55)}
 .play.t-shoot{padding:4px 10px 0;overflow:hidden}
-.sh{position:relative;flex:1;width:100%;max-width:1100px;min-height:0;display:flex;flex-direction:column;align-items:center}
-.sh-show{flex:none;min-height:0}
+.sh-scene{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.sh-scene>*{position:absolute}
+.sc-gr{left:0;right:0;bottom:0;width:100%;height:20%}
+.sc-sun{right:4%;top:3%;width:clamp(50px,12vmin,100px);aspect-ratio:1;border-radius:50%;background:#fde047;box-shadow:0 0 0 12px rgba(253,224,71,.3),0 0 50px 20px rgba(253,224,71,.4)}
+.sc-cl{width:clamp(80px,18vmin,170px);height:clamp(26px,6vmin,54px);border-radius:60px;background:#fff;opacity:.75;transform:scale(var(--z,1));animation:cloud 14s ease-in-out infinite alternate}
+.sc-cl::before{content:'';position:absolute;left:24%;bottom:35%;width:46%;aspect-ratio:1;border-radius:50%;background:#fff}
+@keyframes cloud{to{margin-left:40px}}
+.sc-ray{top:-10%;width:16%;height:90%;background:linear-gradient(rgba(255,255,255,.28),transparent);transform:skewX(-14deg)}
+.sc-side{left:1%;bottom:0;height:34%;opacity:.8}
+.sc-e{font-size:clamp(26px,6vmin,46px);opacity:.45;left:0}
+.swim{animation:swim 26s linear infinite}.swim.b{animation-duration:34s;animation-delay:-12s}
+@keyframes swim{from{transform:translateX(105vw)}to{transform:translateX(-80px)}}
+.sc-stars{inset:0;background-image:radial-gradient(circle,#fff 1.5px,transparent 2px),radial-gradient(circle,#fde68a 1.2px,transparent 1.8px),radial-gradient(circle,#c7d2fe 1px,transparent 1.6px);background-size:130px 110px,170px 150px,70px 80px;background-position:10px 20px,60px 70px,30px 5px;opacity:.75}
+.sc-moon{right:5%;top:4%;width:clamp(46px,11vmin,96px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 34% 36%,#cbd5e1 0 10%,transparent 11%),radial-gradient(circle at 64% 62%,#cbd5e1 0 13%,transparent 14%),#f1f5f9;opacity:.85}
+.sc-wheel{left:3%;bottom:6%;height:min(62%,420px);opacity:.35}
+.sc-spin{transform-origin:100px 100px;animation:spin 40s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.sc-bulbs{left:0;right:0;top:0;height:16px;background:radial-gradient(circle at 20px 8px,#fde047 5px,transparent 6px),radial-gradient(circle at 60px 8px,#f472b6 5px,transparent 6px),radial-gradient(circle at 100px 8px,#67e8f9 5px,transparent 6px);background-size:120px 16px}
+.sc-tent{left:0;right:0;bottom:0;height:9%;background:repeating-linear-gradient(90deg,#e11d48 0 34px,#fff1f2 34px 68px);opacity:.8}
+.sh{position:relative;flex:1;width:100%;max-width:1200px;min-height:0;display:flex;flex-direction:column;align-items:center}
+.sh-top{flex:none;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 18px;max-width:100%}
+.sh-show{gap:7px}
+.sh-pic{font-size:clamp(54px,12vmin,100px);line-height:1;background:rgba(255,255,255,.92);border-radius:20px;padding:4px 8px;box-shadow:0 4px 0 rgba(0,0,0,.12)}
+.sh-op{font-size:clamp(28px,6vmin,50px);line-height:1;color:#fff;-webkit-text-stroke:5px #1e293b;paint-order:stroke fill}
+.sh-show .tile.wide{width:auto;padding:0 12px}
 .tile.sh-gap{background:rgba(255,255,255,.55);box-shadow:none;border:3px dotted #94a3b8}
-.tile.q.wait{animation:none;opacity:.5}
+.tile.q.wait{animation:none;background:#fef3c7;border-color:#fcd34d}
 .sh-sky{position:relative;flex:1;width:100%;min-height:0}
 .sh-w{position:absolute;width:var(--b);height:calc(var(--b)*1.25);animation:drift 4s ease-in-out infinite;animation-delay:var(--d)}
+#scr-game:not([data-w=sky]) .sh-w{height:calc(var(--b)*1.06)}
+.glide .sh-w{animation:none}
 .sh-w.aim{animation-play-state:paused}
 @keyframes drift{0%,100%{transform:translate(-4px,5px)}25%{transform:translate(4px,0)}50%{transform:translate(5px,-6px)}75%{transform:translate(-3px,-2px)}}
 .sh-b{position:relative;display:flex;align-items:center;justify-content:center;width:var(--b);height:calc(var(--b)*1.08);border-radius:50%/54% 54% 46% 46%;
   background:radial-gradient(ellipse at 28% 22%,rgba(255,255,255,.8) 0 5%,transparent 20%),var(--bc);box-shadow:inset -7px -9px 0 rgba(0,0,0,.12),0 6px 10px rgba(0,0,0,.12)}
-.sh-b::before{content:'';position:absolute;left:calc(50% - 8px);top:calc(100% - 3px);border:8px solid transparent;border-top:none;border-bottom:10px solid var(--bc)}
-.sh-b::after{content:'';position:absolute;left:calc(50% - 1px);top:calc(100% + 6px);width:2px;height:calc(var(--b)*.17 - 6px);background:#64748b}
-.sh-l{font-size:calc(var(--b)*.52);line-height:1}
-.sh-l .n{color:#fff;-webkit-text-stroke:calc(var(--b)*.055) #1e293b;paint-order:stroke fill}
+[data-w=sky] .sh-b::before{content:'';position:absolute;left:calc(50% - 8px);top:calc(100% - 3px);border:8px solid transparent;border-top:none;border-bottom:10px solid var(--bc)}
+[data-w=sky] .sh-b::after{content:'';position:absolute;left:calc(50% - 1px);top:calc(100% + 6px);width:2px;height:calc(var(--b)*.17 - 6px);background:#64748b}
+#scr-game:not([data-w=sky]) .sh-b{height:var(--b);border-radius:50%}
+[data-w=sea] .sh-b{background:radial-gradient(ellipse at 28% 22%,#fff 0 7%,transparent 18%),radial-gradient(circle at 74% 78%,rgba(255,255,255,.55) 0 5%,transparent 12%),radial-gradient(circle,transparent 48%,rgba(255,255,255,.5) 70%),var(--bc);box-shadow:inset 0 0 0 3px rgba(255,255,255,.75),0 4px 12px rgba(0,0,0,.2)}
+[data-w=space] .sh-b{background:radial-gradient(circle at 30% 26%,rgba(255,255,255,.55) 0 6%,transparent 24%),repeating-linear-gradient(168deg,rgba(255,255,255,.16) 0 9%,transparent 9% 22%,rgba(0,0,0,.12) 22% 30%),var(--bc);box-shadow:inset -9px -9px 0 rgba(0,0,0,.22),0 0 18px rgba(255,255,255,.3)}
+[data-w=space] .sh-w:nth-child(odd) .sh-b::before{content:'';position:absolute;left:-6%;top:39%;width:112%;height:22%;border:4px solid #fde68a;border-radius:50%;transform:rotate(-14deg);opacity:.75}
+[data-w=fair] .sh-b{background:radial-gradient(circle,var(--bc) 0 50%,#fff 51% 58%,var(--bc) 59%);box-shadow:0 0 0 3px #fde047,0 5px 14px rgba(0,0,0,.35)}
+.sh-b .n{position:relative;font-size:calc(var(--b)*.52);line-height:1;color:#fff;-webkit-text-stroke:max(3px,calc(var(--b)*.055)) #1e293b;paint-order:stroke fill}
+.sh-b .n.l3{font-size:calc(var(--b)*.4)}.sh-b .n.l4{font-size:calc(var(--b)*.33)}.sh-b .n.l5{font-size:calc(var(--b)*.28)}
 .sh-b.popped{animation:shPop .28s ease-out forwards;pointer-events:none}
 @keyframes shPop{to{transform:scale(1.5);opacity:0}}
-.sh-can{flex:none;width:clamp(96px,20vmin,170px);height:auto;aspect-ratio:3/2;overflow:visible;pointer-events:none}
+.spk.dot{border-radius:50%}
+.sh-base{flex:none;position:relative;display:flex;justify-content:center}
+.sh-can{width:clamp(96px,20vmin,170px);height:auto;aspect-ratio:3/2;overflow:visible;pointer-events:none;display:block}
 .sh-brl{transform-origin:60px 58px;transition:transform .12s ease}
-.sh-ball{position:absolute;left:-13px;top:-13px;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#94a3b8,#1e293b 65%);pointer-events:none;z-index:5}
-@media (max-height:500px) and (orientation:landscape){.sh-show{position:absolute;left:0;bottom:6px;max-width:calc(50% - 48px);gap:5px}.sh-show .tile{--t:38px}.sh-can{width:78px}}
+.rainbow .sh-can{filter:drop-shadow(0 0 8px #fde047) drop-shadow(0 0 14px #f472b6)}
+.sh-streak{position:absolute;left:calc(100% + 10px);bottom:12px;display:flex;gap:5px}
+.sh-streak i{width:18px;height:18px;border-radius:50%;background:rgba(255,255,255,.55);box-shadow:0 0 0 2px rgba(15,23,42,.35)}
+.sh-streak i.on{background:#facc15}.sh-streak i:nth-child(2).on{background:#f97316}.sh-streak i:nth-child(3).on{background:#ec4899}
+.sh-ball{position:absolute;left:-13px;top:-13px;width:26px;height:26px;pointer-events:none;z-index:5}
+.sh-ball b{display:block;width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#94a3b8,#1e293b 65%);box-shadow:0 0 0 2px rgba(255,255,255,.6)}
+.sh-ball.gold b{background:radial-gradient(circle at 35% 30%,#fef9c3,#f59e0b 65%)}
+.sh-ball.fig{left:-11px;top:-33px;width:22px;height:66px}.sh-ball.fig b{background:none;box-shadow:none;border-radius:0}.sh-ball svg{width:100%;height:100%;overflow:visible}
+.rainbow .sh-ball b{background:conic-gradient(#ef4444,#f97316,#facc15,#22c55e,#3b82f6,#a855f7,#ef4444);box-shadow:0 0 14px 5px rgba(255,255,255,.8);border-radius:50%}
+.rainbow .sh-ball.fig{left:-14px;top:-14px;width:28px;height:28px}.rainbow .sh-ball.fig svg{display:none}
+.sh-boss{display:flex;flex-direction:column;align-items:center}
+.sh-mon{position:relative;width:clamp(84px,19vmin,160px)}.sh-mon svg{display:block;width:100%;height:auto;animation:float 2.4s ease-in-out infinite}
+.sh-hearts{display:flex;gap:3px;font-size:clamp(20px,4vmin,30px);line-height:1}.sh-hearts i{font-style:normal;transition:all .4s}.sh-hearts i.gone{opacity:.25;filter:grayscale(1)}
+.m-ko,.ko .m-ok{display:none}.ko .m-ko{display:block}
+.sh-gem{position:absolute;right:-8%;bottom:-4%;font-size:clamp(34px,8vmin,60px);animation:pop .6s ease both}
+/* shooter picker and world colours on the level screen */
+.guns{background:rgba(255,255,255,.7);border-radius:28px;padding:8px 16px 12px;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}
+.gun{position:relative;width:84px;height:84px;border-radius:22px;background:#fff;box-shadow:0 5px 0 rgba(0,0,0,.12);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:14px 6px 8px;font-size:20px;font-weight:900}
+.gun .sh-can{width:66px}.gun.on{box-shadow:0 0 0 5px #f59e0b,0 5px 0 rgba(0,0,0,.12)}
+.gun.locked{background:#e2e8f0;justify-content:center;padding:0}.gun.locked .sh-can{opacity:.18;filter:grayscale(1)}.gun.locked span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#334155}
+.lv-sec.w-sky{background:linear-gradient(#7dd3fc,#dcfce7);box-shadow:0 0 0 3px #38bdf8}.lv-sec.w-sea{background:linear-gradient(#67e8f9,#0891b2);box-shadow:0 0 0 3px #0e7490}
+.lv-sec.w-space{background:linear-gradient(#312e81,#6d28d9);box-shadow:0 0 0 3px #4c1d95}.lv-sec.w-fair{background:linear-gradient(#581c87,#be185d);box-shadow:0 0 0 3px #facc15}
+.lv-sec.w-sky .lv-h,.lv-sec.w-sea .lv-h{color:#0c4a6e}.lv-sec.w-space .lv-h,.lv-sec.w-fair .lv-h{color:#fff}
+@media (prefers-reduced-motion:reduce){.sh-w,.sc-cl,.swim,.sc-spin,.sh-mon svg{animation:none}.swim{transform:translateX(70vw)}}
+@media (max-width:420px){.sh-show{gap:5px}.sh-show .tile{--t:44px}.sh-show .tile.wide{padding:0 8px}.sh-op{font-size:24px}.sh-pic{font-size:46px}}
+@media (max-height:500px) and (orientation:landscape){.sh-top{position:static}.sh-show{position:absolute;left:0;bottom:4px;max-width:calc(50% - 46px);gap:4px;z-index:1}.sh-show .tile{--t:36px;border-radius:10px}.sh-show .tile.wide{padding:0 6px}.sh-op{font-size:22px}
+  .sh-pic{font-size:38px;padding:3px 5px;border-radius:12px}.sh-can{width:78px}.sh-boss{position:absolute;right:0;bottom:0;flex-direction:row}.sh-mon{width:62px}.sh-hearts{display:grid;grid-template-rows:repeat(3,auto);grid-auto-flow:column;font-size:15px;gap:0 2px}.sh-streak{display:none}}
+@media (max-height:340px) and (orientation:landscape){.sh-show{flex-wrap:nowrap}.sh-show .tile{--t:30px}.sh-pic{font-size:30px}.sh-op{font-size:18px}.sh-mon{width:52px}}
 
 /* water sort */
 .ws{display:flex;flex-direction:column;align-items:center;gap:18px;width:100%}
@@ -681,63 +744,6 @@ const DAYS = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sun
 const KIDS = ['Riya','Arjun','Meera','Kabir','Anaya','Dev','Sara','Ishaan','Zoya','Rohan'];
 const numV = v=>`<b class="n">${v}</b>`;
 const wordV = (w,e)=>`${e?art(e):''}<b class="wd">${w}</b>`;
-
-/* =====================================================================
-   MODULE 1 – BALLOON SHOOTER (letters and numbers: find, in order, after, before, in between)
-   ===================================================================== */
-const SHOOT_LV = [ // gold levels 11–20 (levels 1–10 are hidden and reuse the same table)
-  {k:'find',s:'A',n:4}, {k:'find',s:'1',n:5}, {k:'order',s:'A',len:4}, {k:'order',s:'1',len:5}, {k:'next',s:['A'],d:[1],n:4},
-  {k:'next',s:['A'],d:[-1],n:4}, {k:'next',s:['A','1','1'],d:[1,-1],n:5}, {k:'small'}, {k:'mid'}, {k:'champ'}
-];
-/* a balloon is a script ('A' capital letters, 'a' small letters, '1' numbers) and a position in it, counted from 1 */
-const shMax = s=>s==='1'?100:26;
-const shLab = (s,v)=>s==='1'?String(v):String.fromCharCode((s==='a'?96:64)+v);
-const shSay = (s,v)=>s==='1'?String(v):'the letter '+shLab('A',v);
-const shTile = t=>`<span class="tile">${numV(t)}</span>`, SH_Q='<span class="tile q">?</span>', SH_GAP='<span class="tile sh-gap"></span>';
-/* the answer plus n-1 wrong balloons: close neighbours first, never one from ban */
-function shTargets(s,ans,n,ban,hi){
-  hi=hi||shMax(s); const set=new Set([ans]), ok=v=>v>=1&&v<=hi&&!ban.includes(v);
-  for(const d of shuffle([1,-1,2,-2,3,-3])){ if(set.size>=n) break; if(ok(ans+d)) set.add(ans+d); }
-  while(set.size<n){ const v=rnd(1,hi); if(ok(v)) set.add(v); }
-  return shuffle([...set]).map(v=>shT(s,v));
-}
-const shT = (s,v)=>({key:shLab(s,v),view:numV(shLab(s,v))});
-function shRound(prompt,say,show,targets,goals,after,sig){ return { type:'shoot', prompt, say, show, targets, goals, after, sig }; }
-function shOrder(s,len,start,back){
-  const vs=Array.from({length:len},(_,i)=>back?start-i:start+i), first=shLab(s,start), w=s==='1'?'numbers':s==='a'?'small letters':'letters';
-  const p = back ? `Count back! Start with ${first}.` : `Shoot the ${w} in order! Start with ${first}.`;
-  return shRound(p, back?`Count back! Start with ${first}.`:`Shoot the ${w} in order! Start with ${shSay(s,start)}.`, SH_Q.repeat(len),
-    shuffle(vs).map(v=>shT(s,v)), vs.map(v=>shLab(s,v)), '', (back?'r':'o')+s+start);
-}
-/* what comes after / before (d = 1 / -1), or two after / two before (d = 2 / -2) */
-function shNext(s,d,n){
-  const two=Math.abs(d)===2, aft=d>0, m=Math.abs(d), v=aft?rnd(1,shMax(s)-m):rnd(1+m,shMax(s)), a=v+d, x=shLab(s,v), w=aft?'after':'before', it=s==='1'?'number':'letter';
-  const show = aft ? shTile(x)+(two?SH_GAP:'')+SH_Q : SH_Q+(two?SH_GAP:'')+shTile(x);
-  return shRound(`What comes ${two?'two ':''}${w} ${x}?`, `${two?'Skip one! ':''}Which ${it} comes ${two?'two ':'just '}${w} ${shSay(s,v)}?`, show,
-    shTargets(s,a,n,[v]), [shLab(s,a)], `${cap(shSay(s,a))} comes ${two?'two ':''}${w} ${shSay(s,v)}!`, 'n'+s+v+d);
-}
-function shMid(s){
-  const a=rnd(2,shMax(s)-1), x=shLab(s,a-1), y=shLab(s,a+1);
-  return shRound(`What comes between ${x} and ${y}?`, `What comes between ${shSay(s,a-1)} and ${shSay(s,a+1)}?`, shTile(x)+SH_Q+shTile(y),
-    shTargets(s,a,5,[a-1,a+1]), [shLab(s,a)], `${cap(shSay(s,a))} is in between!`, 'm'+s+a);
-}
-function genShoot(l,i){
-  const c=SHOOT_LV[l%SHOOT_LV.length];
-  switch(c.k){
-    case 'find': { const num=c.s==='1', hi=num?20:26, v=rnd(1,hi), x=shLab(c.s,v);
-      return shRound(`Shoot the ${num?'number':'letter'} ${x}!`, `Shoot the ${num?'number':'letter'} ${x}!`, '', shTargets(c.s,v,c.n,[],hi), [x], '', 'f'+x); }
-    case 'order': return shOrder(c.s, c.len, i===0 ? 1 : rnd(2,(c.s==='1'?20:26)-c.len+1)); // the first round is always A B C D / 1 2 3 4 5
-    case 'next': return shNext(pick(c.s), pick(c.d), c.n);
-    case 'small': { if(Math.random()<.4) return shOrder('a',5,rnd(1,22));
-      const v=rnd(1,26), X=shLab('A',v), x=shLab('a',v);
-      return shRound(`Shoot the small letter for ${X}!`, `Look at the big letter ${X}. Shoot the small letter ${X}!`, shTile(X)+SH_Q, shTargets('a',v,5,[]), [x], '', 's'+x); }
-    case 'mid': return shMid(pick(['A','1']));
-    default: { const t=rnd(0,5); // champion mix
-      if(t<=1) return shNext(pick(['A','1']), pick([2,-2]), 5);
-      if(t===2) return shOrder('1',5,rnd(6,30),true);
-      return genShoot(t===3?16:t===4?17:18); }
-  }
-}
 
 /* =====================================================================
    MODULE 2 – MEMORY MATCH
@@ -1556,10 +1562,156 @@ function wbKey(cells,nx,cov){
 }
 
 /* =====================================================================
+   MODULE 1 – BALLOON SHOOTER (levels 11–50: words, sums, big numbers and ABC order in four worlds)
+   ===================================================================== */
+/* a target is a script ('A' capital letters, '1' numbers) and a position in it, counted from 1 */
+const shLab = (s,v)=>s==='1'?String(v):String.fromCharCode(64+v);
+const shSay = (s,v)=>s==='1'?String(v):'the letter '+shLab(s,v);
+const shKey = k=>({key:String(k),view:`<b class="n l${Math.min(5,String(k).length)}">${k}</b>`});
+const shTile = t=>`<span class="tile${String(t).length>3?' wide':''}">${numV(t)}</span>`, SH_Q='<span class="tile q">?</span>', SH_GAP='<span class="tile sh-gap"></span>';
+const shShow = a=>a.map(x=>x==='?'?SH_Q:/^[+−×=]$/.test(x)?`<b class="sh-op">${x}</b>`:shTile(x)).join('');
+const shPic = e=>`<span class="sh-pic">${art(e)}</span>`;
+/* the answer plus n-1 wrong targets: the given tempting ones first, then close neighbours; never one from ban */
+function shOpts(s,ans,n,o){
+  o=o||{}; const lo=o.lo||1, hi=o.hi||(s==='1'?100:26), ban=o.ban||[], set=new Set([ans]), ok=v=>v>=lo&&v<=hi&&!ban.includes(v);
+  for(const v of shuffle(o.near||[]).slice(0,2).concat(shuffle([1,-1,2,-2,3,-3]).map(d=>ans+d))){ if(set.size>=n) break; if(ok(v)) set.add(v); }
+  while(set.size<n){ const v=rnd(lo,hi); if(ok(v)) set.add(v); }
+  return shuffle([...set]).map(v=>shKey(shLab(s,v)));
+}
+/* goals are shot in order, or in any order when any is set */
+function shRound(prompt,say,show,targets,goals,after,sig,any){ return { type:'shoot', prompt, say, show, targets, goals:goals.map(String), after, sig, any:!!any }; }
+
+/* ---- words ---- */
+const SH_W3 = CVC.concat([['🐝','bee'],['🐜','ant'],['🐮','cow'],['🦉','owl'],['🔑','key'],['🥚','egg'],['🚗','car']]);
+const SH_W4 = [['🐟','fish'],['🐸','frog'],['🦆','duck'],['🦁','lion'],['🐻','bear'],['⭐','star'],['🌳','tree'],['🎂','cake'],['🪁','kite'],['⚽','ball'],['🌙','moon'],['🐐','goat'],
+  ['🔔','bell'],['🥁','drum'],['🦀','crab'],['🥛','milk'],['🌽','corn'],['🚢','ship'],['🐦','bird'],['👃','nose'],['🌹','rose'],['🚪','door'],['🦌','deer']];
+const SH_W5 = [['🍎','apple'],['🐯','tiger'],['🦓','zebra'],['🐴','horse'],['🐑','sheep'],['🐭','mouse'],['🚂','train'],['🏠','house'],['🐌','snail'],['🐍','snake'],['🐳','whale'],['🦈','shark'],
+  ['🍋','lemon'],['🥭','mango'],['⏰','clock'],['🪑','chair'],['🥄','spoon'],['🍞','bread'],['🚚','truck'],['🐪','camel'],['🐼','panda'],['🐨','koala'],['👑','crown'],['🧅','onion']];
+const shAll = SH_W3.concat(SH_W4,SH_W5);
+const SH_SAME = {C:'K',K:'C',S:'C',G:'J',J:'G',O:'A',A:'O'}; // letters that can sound alike at the start of a word: never offered as the wrong one
+const code = c=>c.toUpperCase().charCodeAt(0)-64;
+function shFirst(){
+  const [e,w]=pick(shAll), a=code(w[0]), same=SH_SAME[w[0].toUpperCase()];
+  return shRound('Which letter does it start with?', `${cap(w)}! Which letter does ${w} start with?`, shPic(e)+SH_Q,
+    shOpts('A',a,5,{ban:same?[code(same)]:[],near:[...w.slice(1)].map(code)}), [w[0].toUpperCase()], `${cap(w)} starts with ${shSay('A',a)}!`, 'F'+w);
+}
+function shGapWord(list){
+  const [e,w]=pick(list), W=w.toUpperCase(), i=rnd(0,W.length-1), v=code(W[i]), vow='AEIOU'.includes(W[i]);
+  const ts = vow ? shuffle([...'AEIOU']).map(shKey) : shOpts('A',v,5,{ban:[...W].filter(c=>c!==W[i]).map(code)});
+  return shRound('Which letter is missing?', `${cap(w)}! Which letter is missing from ${w}?`, shPic(e)+[...W].map((c,k)=>k===i?SH_Q:shTile(c)).join(''), ts, [W[i]], `It spells ${w}!`, 'G'+w+i);
+}
+function shSpell(list,extra){
+  const [e,w]=pick(list), W=[...w.toUpperCase()], more=sample([...'ABCDEFGHIKLMNOPRSTUWY'].filter(c=>!W.includes(c)),extra||0);
+  let t=shuffle(W.concat(more)); for(let k=0; k<9 && !more.length && t.join('')===W.join(''); k++) t=shuffle(t);
+  return shRound('Spell the word!', `Spell ${w}!`, shPic(e)+SH_Q.repeat(W.length), t.map(shKey), W, `You spelled ${w}!`, 'S'+w);
+}
+/* families of rhyming words; no two families rhyme with each other */
+const SH_FAM = [['cat','bat','hat','mat','rat'],['hen','pen','ten','men'],['pig','dig','wig','big'],['dog','log','fog','frog'],['sun','run','fun','bun'],['box','fox'],['bee','tree','see','knee'],
+  ['car','star','jar','far'],['cake','snake','lake','bake'],['moon','spoon','noon','soon'],['ball','tall','wall','fall'],['bell','shell','well','tell'],['king','ring','sing','wing'],
+  ['sock','clock','rock','lock'],['goat','boat','coat'],['fish','dish','wish']];
+function shRhyme(all){
+  const f=pick(SH_FAM.filter(x=>x.length>(all?3:1))), ws=shuffle(f), w=ws[0], good=ws.slice(1,all?4:2);
+  const bad=sample(SH_FAM.filter(x=>x!==f),all?3:4).map(x=>pick(x)), t=shuffle(good.concat(bad)).map(shKey);
+  return shRound(all?`Shoot all the words that rhyme with ${w}!`:`Which word rhymes with ${w}?`, all?`Shoot all the words that rhyme with ${w}!`:`Which word rhymes with ${w}?`,
+    all?SH_Q.repeat(good.length):shShow([w,'?']), t, good, `${good.join(', ')}. They rhyme with ${w}!`.replace(/^([a-z]+)\. They rhyme/,'$1 rhymes'), 'R'+w+good.slice().sort().join(''), all);
+}
+/* ---- ABC ---- */
+const SH_ABC = ['ant','ball','cat','dog','egg','fish','goat','hat','ink','jam','kite','lion','moon','nest','owl','pig','queen','rain','sun','tree','up','van','web','yak','zebra'];
+const SH_ABC2 = [['ball','bell','bird','book','bus'],['cat','crab','cow','cup'],['ship','snail','star','sun'],['deer','dig','dog','duck'],['fan','fish','fox','frog'],['pan','pen','pig','pot'],
+  ['mat','men','milk','moon','mug'],['lake','leg','lion','log'],['tall','ten','tiger','top','tree'],['hat','hen','hill','hot','hut']];
+function shWords(same){
+  const ws=sample(same?pick(SH_ABC2):SH_ABC,4), g=ws.slice().sort();
+  return shRound('Shoot the words in ABC order!', same?'These words start with the same letter. Look at the second letter, and shoot them in A B C order!':'Shoot the words in A B C order! Look at the first letter.',
+    SH_Q.repeat(4), ws.map(shKey), g, `${g.join(', ')}!`, 'W'+g.join(''));
+}
+function shBack(len){
+  const a=rnd(len,26), vs=Array.from({length:len},(_,i)=>a-i), g=vs.map(v=>shLab('A',v));
+  return shRound(`Go backwards! Start with ${g[0]}.`, `Say the A B C backwards! Start with ${shSay('A',a)}.`, SH_Q.repeat(len), shuffle(g).map(shKey), g, '', 'B'+a);
+}
+function shVowels(){
+  const v=sample([...'AEIOU'],rnd(2,3)), c=sample([...'BCDFGHKLMNPRST'],6-v.length);
+  return shRound('Shoot all the vowels!', 'Shoot all the vowels! The vowels are A, E, I, O and U.', SH_Q.repeat(v.length), shuffle(v.concat(c)).map(shKey), v, 'Those are the vowels!', 'V'+v.slice().sort().join(''), true);
+}
+/* what comes after / before: d = 1, 2, 3 or -1, -2, -3 */
+function shNext(s,d,lo,hi){
+  const m=Math.abs(d), aft=d>0, w=aft?'after':'before', mw=['','','two ','three '][m], it=s==='1'?'number':'letter';
+  let v=rnd(aft?lo:lo+m,aft?hi-m:hi); if(s==='1'&&Math.random()<.4){ v=Math.floor(v/10)*10+(aft?9:0); if(v<lo+m||v>hi-m) v=lo+m+1; } // often cross a ten
+  const a=v+d, x=shLab(s,v), g=Array(m-1).fill(SH_GAP).join('');
+  return shRound(`What comes ${mw}${w} ${x}?`, `Which ${it} comes ${mw||'just '}${w} ${shSay(s,v)}?`, aft?shTile(x)+g+SH_Q:SH_Q+g+shTile(x),
+    shOpts(s,a,5,{ban:[v],lo,hi,near:s==='1'?[a+10,a-10]:[v-d]}), [shLab(s,a)], `${cap(shSay(s,a))} comes ${mw}${w} ${shSay(s,v)}!`, 'N'+s+v+d);
+}
+/* ---- numbers ---- */
+function shSkip(steps,back){
+  const s=pick(steps), a0=back?s*rnd(4,Math.min(20,100/s)):s*rnd(1,s===2?20:7), d=back?-s:s, q=[a0,a0+d,a0+2*d], ans=a0+3*d;
+  return shRound(back?`Count back in ${s}s!`:`Count in ${s}s!`, `Count ${back?'back ':''}in ${NUMW[s]}s. ${q.join(', ')}. What comes next?`, shShow([...q,'?']),
+    shOpts('1',ans,5,{ban:q,hi:110,near:[ans+s,ans-s]}), [ans], `${q.join(', ')}, ${ans}!`, 'K'+a0+'_'+d);
+}
+function shSort(len,lo,hi,desc){
+  const set=new Set(); while(set.size<len) set.add(rnd(lo,hi)); const g=[...set].sort((a,b)=>desc?b-a:a-b);
+  return shRound(desc?'Shoot from biggest to smallest!':'Shoot from smallest to biggest!', desc?'Shoot the biggest number first, then go down to the smallest!':'Shoot the smallest number first, then go up to the biggest!',
+    SH_Q.repeat(len), shuffle(g).map(shKey), g, '', 'O'+g.join('_'));
+}
+function shParity(){
+  const even=Math.random()<.5, all=Array.from({length:50},(_,i)=>i+1), g=sample(all.filter(v=>(v%2===0)===even),3), b=sample(all.filter(v=>(v%2===0)!==even),3), w=even?'even':'odd';
+  return shRound(`Shoot all the ${w} numbers!`, `Shoot all the ${w} numbers! ${even?'They end in 0, 2, 4, 6 or 8.':'They end in 1, 3, 5, 7 or 9.'}`, SH_Q.repeat(3), shuffle(g.concat(b)).map(shKey), g, `They are all ${w} numbers!`, 'E'+g.slice().sort().join('_'), true);
+}
+/* a sum: toks is what the child sees, with ? for the answer */
+const SH_OPW = {'+':'plus','−':'take away','×':'times','=':'is'};
+function shSum(prompt,toks,ans,o){
+  const words=f=>toks.map(t=>t==='?'?f:SH_OPW[t]||t).join(' ');
+  return shRound(prompt, toks[toks.length-1]==='?' ? `What is ${words('').replace(/ is *$/,'')}?` : `${words('what')}?`, shShow(toks.map(String)), shOpts('1',ans,5,o), [ans], `${words(ans)}!`, 'M'+toks.join(''));
+}
+const shAdd = (lo,hi)=>{ const c=rnd(lo,hi), a=rnd(1,c-1), b=c-a; return shSum('Shoot the answer!',[a,'+',b,'=','?'],c,{hi:hi+4,near:[Math.abs(a-b)||c+1]}); };
+const shSub = (lo,hi)=>{ const a=rnd(lo,hi), b=rnd(1,a-1); return shSum('Shoot the answer!',[a,'−',b,'=','?'],a-b,{hi:hi+4,near:[b]}); };
+const shTimes = ts=>{ const t=pick(ts), a=rnd(1,10); return shSum('Shoot the answer!',[a,'×',t,'=','?'],a*t,{hi:110,near:[a+t,a*t+t,a*t-t]}); };
+const shMissing = ()=>{ const c=rnd(8,20), a=rnd(2,c-1); return shSum('Which number is missing?',[a,'+','?','=',c],c-a,{hi:24,near:[c]}); };
+function shDouble(){
+  const a=rnd(2,10); if(Math.random()<.5){ const r=shSum(`Double ${a}!`,[a,'+',a,'=','?'],2*a,{hi:24,near:[a]}); r.say=`What is double ${a}?`; return r; }
+  const b=rnd(1,9), r=shSum('Make 10!',[b,'+','?','=',10],10-b,{hi:12}); r.say=`${b} plus what makes ten?`; return r;
+}
+function shTens(){
+  const t=rnd(2,9), o=rnd(1,9), v=t*10+o; return Object.assign(shSum('Tens and ones!',[`${t} tens`,'+',o===1?'1 one':`${o} ones`,'=','?'],v,{hi:99,near:[o*10+t,t+o,v+10]}),{say:`${t} tens and ${o} one${o>1?'s':''}. Which number is it?`,after:`It is ${v}!`,sig:'T'+v});
+}
+function shAddBig(){ if(Math.random()<.4){ const a=rnd(1,8), b=rnd(1,9-a); return shSum('Shoot the answer!',[a*10,'+',b*10,'=','?'],(a+b)*10,{hi:120,near:[(a+b)*10+10,(a+b)*10-10,a+b]}); }
+  const t=rnd(2,9)*10, x=rnd(1,8), b=rnd(1,9-x), v=t+x+b; return shSum('Shoot the answer!',[t+x,'+',b,'=','?'],v,{hi:120,near:[v+10,v-10]}); }
+function shSubBig(){ if(Math.random()<.4){ const a=rnd(2,9), b=rnd(1,a-1); return shSum('Shoot the answer!',[a*10,'−',b*10,'=','?'],(a-b)*10,{hi:120,near:[(a-b)*10+10,(a-b)*10-10,a-b]}); }
+  const t=rnd(2,9)*10, x=rnd(2,9), b=rnd(1,x), v=t+x-b; return shSum('Shoot the answer!',[t+x,'−',b,'=','?'],v,{hi:120,near:[v+10,v-10]}); }
+function shThree(){ let q; if(Math.random()<.5){ const a=rnd(1,9); q=[a,10-a,rnd(1,9)]; } else { const a=rnd(2,6); q=[a,a,rnd(1,8)]; } q=shuffle(q);
+  const v=q[0]+q[1]+q[2]; return shSum('Shoot the answer!',[q[0],'+',q[1],'+',q[2],'=','?'],v,{hi:26,near:[q[0]+q[1],q[1]+q[2]]}); }
+
+/* the 40 levels, ten per world: g = question, r = rounds (the last round of every 5th level is a boss) */
+const SHOOT_LV = [
+  /* 11–20 sky */
+  {g:shFirst}, {g:()=>shAdd(3,10)}, {g:()=>shGapWord(SH_W3)}, {g:()=>shSkip([2,10])}, {g:()=>shSpell(SH_W3),r:4},
+  {g:()=>shSub(3,10)}, {g:()=>shBack(4),r:4}, {g:shVowels,r:4}, {g:()=>shSort(4,1,50),r:4}, {mix:1},
+  /* 21–30 ocean */
+  {g:()=>shSpell(SH_W4),r:4}, {g:()=>shAdd(11,20)}, {g:shParity,r:4}, {g:()=>shNext('1',pick([1,-1]),20,200)}, {g:()=>shRhyme(false)},
+  {g:()=>shSub(11,20)}, {g:()=>shGapWord(SH_W4.concat(SH_W5))}, {g:()=>shSkip([5,10],true)}, {g:shDouble}, {mix:1},
+  /* 31–40 space */
+  {g:shTens}, {g:()=>shNext('A',pick([3,-3]),1,26)}, {g:()=>shTimes([2,10])}, {g:()=>shSpell(SH_W5),r:4}, {g:()=>shWords(false),r:4},
+  {g:shMissing}, {g:()=>shSort(4,1,100,true),r:4}, {g:()=>shRhyme(true),r:4}, {g:()=>shTimes([5])}, {mix:1},
+  /* 41–50 night funfair */
+  {g:shAddBig}, {g:()=>shSpell(SH_W4.concat(SH_W5),2),r:4}, {g:()=>shNext('1',pick([1,-1]),100,1000)}, {g:()=>shTimes([2,5,10])}, {g:()=>shBack(5),r:4},
+  {g:shSubBig}, {g:()=>shWords(true),r:4}, {g:()=>shSort(4,100,1000),r:4}, {g:shThree}, {mix:2}
+];
+const shRow = l=>l<10?l:l-10; // levels 1–10 are hidden and reuse the first world
+const shRounds = l=>SHOOT_LV[shRow(l)].r||5;
+function shQuestion(k){ const c=SHOOT_LV[k]; if(!c.mix) return c.g(); const from=c.mix===2?10:k-9; let j; do j=rnd(from,k-1); while(SHOOT_LV[j].mix); return SHOOT_LV[j].g(); }
+/* a boss asks quick questions from this world, and the last one is this level's own kind */
+function shBossRound(l){
+  const k=shRow(l), hearts=l===49?5:3, from=k-k%10, subs=[], used=new Set();
+  while(subs.length<hearts){ const last=subs.length===hearts-1, q=shQuestion(last?k:rnd(k===39?10:from,k)); if(used.has(q.sig)||(!last&&q.goals.length>1)) continue; used.add(q.sig); subs.push(q); }
+  return { type:'boss', subs, prompt:subs[0].prompt, say:'Here comes the Giggle Monster! '+subs[0].say, sig:'boss'+subs.map(q=>q.sig).join() };
+}
+function genShoot(l,i){ return (l+1)%5===0 && i===shRounds(l)-1 ? shBossRound(l) : shQuestion(shRow(l)); }
+const SH_WORLDS = [{id:'sky',nm:'Sky World',icon:'🌤️'},{id:'sea',nm:'Ocean World',icon:'🌊'},{id:'space',nm:'Space World',icon:'🚀'},{id:'fair',nm:'Night Funfair',icon:'🎡'}];
+const SH_GUNS = [{id:'cannon',nm:'Cannon',lv:0},{id:'bow',nm:'Bow and Arrow',lv:15},{id:'rocket',nm:'Rocket',lv:25},{id:'water',nm:'Water Sprayer',lv:35},{id:'gold',nm:'Golden Cannon',lv:50}];
+
+/* =====================================================================
    MODULE REGISTRY + STICKERS
    ===================================================================== */
 const MODULES = [
-  {id:'shoot',name:'Balloon Shooter',icon:'🎯',color:'#f43f5e',intro:'Shoot the balloons with the right letters and numbers!',gen:genShoot,rounds:l=>SHOOT_LV[l%SHOOT_LV.length].k==='order'?3:5},
+  {id:'shoot2',name:'Balloon Shooter',icon:'🎯',color:'#f43f5e',intro:'Shoot the right answer! Words, numbers and sums!',gen:genShoot,rounds:shRounds,levels:50,worlds:SH_WORLDS},
   {id:'memory',name:'Memory Match',icon:'🃏',color:'#8b5cf6',intro:'Flip the cards and find the pairs!',gen:genMemory,rounds:l=>MEM_LV[l].r},
   {id:'odd',name:'Odd One Out',icon:'🔍',color:'#0ea5e9',intro:'Find the one that does not belong!',gen:genOdd},
   {id:'count',name:'Count & Compare',icon:'🔢',color:'#f59e0b',intro:"Let's count together!",gen:genCount},
@@ -1573,10 +1725,12 @@ const MODULES = [
   {id:'jigsaw',name:'Wooden Jigsaw',icon:'🧩',color:'#b45309',intro:'Fit the wooden blocks into the animal shape!',gen:genWood,rounds:l=>[3,3,2,2,2,2,1,1,1,1, 1,1,1,1,1,1,1,1,1,1][l]}
 ];
 /* islands that are no longer played: earned stars, stickers and certificates stay in the sticker book */
-const RETIRED = [{id:'pattern',name:'Pattern Master',icon:'🔴',color:'#f43f5e'}];
+const RETIRED = [{id:'pattern',name:'Pattern Master',icon:'🔴',color:'#f43f5e'}, {id:'shoot',name:'Balloon Shooter 1',icon:'🎈',color:'#f43f5e'}];
 const ALL = MODULES.concat(RETIRED);
-const STICKERS = [ // same order as ALL, 20 per island: levels 1–10, then the gold levels 11–20
-  ['⚡','🔥','🎉','🎁','🥳','🏈','🏐','⚽','⚾','🎩', '🚁','🛩️','🪁','🦅','✈️','🎸','🎺','🥁','🎹','🪷'],
+const STICKERS = [ // same order as ALL, one per level (20, or 50 for Balloon Shooter)
+  ['🌲','🌰','🧳','🛒','🏠','🏫','🧱','🐖','🐄','🐜', '🌅','🌦️','☀️','🐦','🌸','🌵','🍁','☂️','🐶','🐱',
+   '🐟','🦀','🦑','🦆','🚢','🏖️','🐪','🐭','🐰','🐻', '⛄','⛈️','🌃','🪲','🦗','🦍','🐺','🚑','🚂','🏏',
+   '🍔','🍕','🍟','🧢','🕶️','🎒','🔔','🪔','🚲','🚗'],
   ['🃏','🐙','🦉','🐬','🐝','🐞','🦩','🦚','🐠','🐳', '🦈','🦭','🐡','🦜','🦢','🐊','🦎','🐍','🦂','🦞'],
   ['🔍','🦊','🐼','🐨','🐯','🦁','🐸','🐵','🦒','🐧', '🦥','🦬','🦛','🦏','🐫','🦙','🐆','🦃','🐅','🦫'],
   ['🎲','🍩','🍪','🧁','🍰','🎂','🍫','🍬','🍿','🥨', '🍦','🧇','🥐','🍮','🍯','🥧','🍡','🍧','🍨','🥮'],
@@ -1588,14 +1742,20 @@ const STICKERS = [ // same order as ALL, 20 per island: levels 1–10, then the 
   ['👻','🎃','🦇','🌜','🔦','🕯️','🌌','🌚','💫','🌑', '🧙','🧚','🕸️','🕷️','🌫️','🎑','🌝','🌛','🔮','🧞'],
   ['💧','🧪','🌊','⛲','🧃','🥤','🍹','🚿','🛁','☔', '🐋','🫧','🧊','⛵','🏄','🚤','🐚','🦦','🌧️','🛟'],
   ['🐈','🐕','🐿️','🐓','🦘','🐢','🦕','🐇','🐎','🦔', '🐩','🦮','🐁','🐹','🐑','🐐','🦌','🦝','🦡','🦨'],
-  ['🌈','🎨','🦄','🍭','🎀','🧩','🎯','🎠','🎡','🎆', '🪅','🎪','🎭','🪀','🧸','🪄','🎐','🏮','🎏','🪩'] // Pattern Master (retired)
+  ['🌈','🎨','🦄','🍭','🎀','🧩','🎯','🎠','🎡','🎆', '🪅','🎪','🎭','🪀','🧸','🪄','🎐','🏮','🎏','🪩'], // Pattern Master (retired)
+  ['⚡','🔥','🎉','🎁','🥳','🏈','🏐','⚽','⚾','🎩', '🚁','🛩️','🪁','🦅','✈️','🎸','🎺','🥁','🎹','🪷'] // Balloon Shooter 1 (retired)
 ];
 
 /* =====================================================================
    SAVE SYSTEM (localStorage, safely wrapped)
    ===================================================================== */
-const LEVELS = 20, TIER = 10; // two tiers of 10: levels 1–10, then the gold levels 11–20
-const FIRST = TIER, PLAY = LEVELS-FIRST; // levels 1–10 are removed from play: the game starts at gold level 11 (their generators stay, the gold mixes reuse them)
+const LEVELS = 20, TIER = 10; // two tiers of 10: levels 1–10, then the gold levels 11–20. An island can have more (levels:50 = five tiers)
+const lvN = id=>{ const m=ALL.find(x=>x.id===id); return m&&m.levels||LEVELS; }, tiersOf = id=>[...Array(lvN(id)/TIER).keys()];
+const playN = m=>lvN(m.id)-FIRST, playSum = ms=>ms.reduce((t,m)=>t+playN(m),0);
+const tierNm = (m,t)=>m.worlds&&t ? `${m.worlds[t-1].nm} ${t*TIER+1}–${(t+1)*TIER}` : t ? 'Gold Levels 11–20' : 'Levels 1–10';
+const tierIc = (m,t)=>m.worlds&&t ? m.worlds[t-1].icon : t ? '🥇' : '⭐';
+const mapFlag = m=>{ const g=tiersOf(m.id).slice(1); return g.length>1&&g.every(t=>Store.tierDone(m.id,t)) ? '👑' : Store.tierDone(m.id,1) ? '🥇' : ''; };
+const FIRST = TIER; // levels 1–10 are removed from play: the game starts at gold level 11 (their generators stay, the gold mixes reuse them)
 const Store = {
   KEY:'brainIsland_v1', ok:true, data:null,
   fresh(){ return {v:1,name:'',sayName:'',avatar:'🦁',stars:{},certs:{},settings:{sound:true,voice:true,breakMin:20,unlockAll:false},today:'',todaySec:0}; },
@@ -1607,13 +1767,14 @@ const Store = {
     this.data=f;
   },
   save(){ try{ W.localStorage.setItem(this.KEY,JSON.stringify(this.data)); this.ok=true; }catch(e){ this.ok=false; } },
-  starsOf(id){ let a=this.data.stars[id]; if(!Array.isArray(a)) a=[]; const out=[]; for(let i=0;i<LEVELS;i++) out.push(Math.max(0,Math.min(3,+a[i]||0))); return out; },
+  starsOf(id){ let a=this.data.stars[id]; if(!Array.isArray(a)) a=[]; const out=[]; for(let i=0,n=lvN(id);i<n;i++) out.push(Math.max(0,Math.min(3,+a[i]||0))); return out; },
   tierStars(id,t){ return this.starsOf(id).slice(t*TIER,(t+1)*TIER); },
   tierDone(id,t){ return this.tierStars(id,t).every(s=>s>0); },
-  certKey(id,t){ return t ? id+':gold' : id; },
+  certKey(id,t){ return t>1 ? id+':t'+t : t ? id+':gold' : id; },
   setStars(id,l,s){ const a=this.starsOf(id); a[l]=Math.max(a[l],s); this.data.stars[id]=a; this.save(); },
   playStars(id){ return this.starsOf(id).slice(FIRST); },
   unlocked(id,l){ return l>=FIRST && (l===FIRST || this.data.settings.unlockAll || this.starsOf(id)[l-1]>0); },
+  gunOpen(g){ return !g.lv || this.data.settings.unlockAll || this.starsOf('shoot2')[g.lv-1]>0; },
   complete(id){ return this.tierDone(id,0); },
   shown(){ return ALL.filter(m=>!RETIRED.includes(m)||this.starsOf(m.id).some(s=>s>0)); },
   total(){ return this.shown().reduce((t,m)=>t+this.playStars(m.id).reduce((a,b)=>a+b,0),0); },
@@ -1621,7 +1782,7 @@ const Store = {
 };
 
 /* TEST EXPORT (headless checks) – stop here when testing */
-if(TEST){ W.BI={MODULES,RETIRED,ALL,STICKERS,genShoot,LEVELS,TIER,FIRST,PLAY,Store,mzPath,mzDist,genMaze,PAIRS,MZ_THEMES,wsSolve,wsPour,wsCanPour,wsSolved,wbPartition,wbKey,WB_LV,WB_SHAPES,MZ,WS_LV,SH_LV,MEM_LV,emKey,art}; return; }
+if(TEST){ W.BI={MODULES,RETIRED,ALL,STICKERS,genShoot,LEVELS,TIER,FIRST,lvN,playN,SHOOT_LV,SH_FAM,SH_ABC,SH_ABC2,SH_W3,SH_W4,SH_W5,Store,mzPath,mzDist,genMaze,PAIRS,MZ_THEMES,wsSolve,wsPour,wsCanPour,wsSolved,wbPartition,wbKey,WB_LV,WB_SHAPES,MZ,WS_LV,SH_LV,MEM_LV,emKey,art}; return; }
 
 /* =====================================================================
    VOICE (speechSynthesis)
@@ -1813,12 +1974,12 @@ function hitEl(list,x,y,pad){ pad=pad||0; for(const el of list){ const r=el.getB
    GAME ENGINE (shared rounds, hints, stars)
    ===================================================================== */
 const Game = {
-  mi:0, lvl:0, i:0, total:5, err:0, qWrong:0, busy:false, round:null, used:null, clean:[],
+  mi:0, lvl:0, i:0, total:5, err:0, qWrong:0, busy:false, round:null, used:null, clean:[], streak:0, newGun:null,
   start(mi,lvl){
     this.mi=mi; this.lvl=lvl; const m=MODULES[mi];
     show('game'); $('#scr-game').style.setProperty('--c',m.color);
-    this.total=m.rounds?m.rounds(lvl):5; this.i=0; this.err=0; this.used=new Set();
-    $('#g-lv').textContent=`${lvl>=TIER?'🥇':m.icon} ${lvl+1}`;
+    this.total=m.rounds?m.rounds(lvl):5; this.i=0; this.err=0; this.streak=0; this.used=new Set();
+    $('#g-lv').textContent=`${lvl>=TIER?tierIc(m,Math.floor(lvl/TIER)):m.icon} ${lvl+1}`;
     if(m.id==='jigsaw') WB_SHAPES.forEach(x=>wbImg(x[0])); // warm the jigsaw pictures
     this.next();
   },
@@ -1837,9 +1998,10 @@ const Game = {
   },
   finish(){
     const m=MODULES[this.mi], s=this.err<=1?3:this.err<=4?2:1;
-    const was=[0,1].map(t=>Store.tierDone(m.id,t)); Store.setStars(m.id,this.lvl,s);
-    let tier=-1; // the tier (0 = levels 1–10, 1 = gold 11–20) this level just finished, if any
-    [0,1].forEach(t=>{ if(!was[t] && Store.tierDone(m.id,t)){ Store.data.certs[Store.certKey(m.id,t)]=new Date().toISOString(); tier=t; } });
+    const ts=tiersOf(m.id), was=ts.map(t=>Store.tierDone(m.id,t)), firstTime=!Store.starsOf(m.id)[this.lvl]; Store.setStars(m.id,this.lvl,s);
+    this.newGun = m.worlds&&firstTime&&SH_GUNS.find(g=>g.lv===this.lvl+1) || null; // beating this level unlocked a shooter
+    let tier=-1; // the tier (0 = levels 1–10, 1 = gold 11–20, 2 = 21–30 …) this level just finished, if any
+    ts.forEach(t=>{ if(!was[t] && Store.tierDone(m.id,t)){ Store.data.certs[Store.certKey(m.id,t)]=new Date().toISOString(); tier=t; } });
     if(tier>=0) Store.save();
     celebrate(this.mi,this.lvl,s,tier);
   }
@@ -1879,46 +2041,112 @@ RENDER.choice = (r,area,api)=>{
   }));
 };
 
-/* -- balloon shooter: tap a balloon, the cannon turns and fires at it -- */
-const SH_COLS=['#ef4444','#3b82f6','#22c55e','#a855f7','#f97316','#ec4899','#0d9488'];
-RENDER.shoot = (r,area,api)=>{
-  const n=r.targets.length, cols=shuffle(SH_COLS), jit=r.targets.map(()=>[Math.random(),Math.random()]);
-  area.innerHTML=`<div class="sh">${r.show?`<div class="show sh-show">${r.show}</div>`:''}
-    <div class="sh-sky">${r.targets.map((t,i)=>`<div class="sh-w" style="--bc:${cols[i%cols.length]};--d:-${(Math.random()*4).toFixed(2)}s"><button class="sh-b" data-i="${i}" aria-label="${t.key}"><span class="sh-l">${t.view}</span></button></div>`).join('')}</div>
-    <svg class="sh-can" viewBox="0 0 120 80" aria-hidden="true"><g class="sh-brl"><rect x="46" y="2" width="28" height="56" rx="7" fill="#475569"/><rect x="42" y="0" width="36" height="11" rx="5" fill="#334155"/><rect x="46" y="32" width="28" height="7" fill="#fbbf24"/></g>
-      <path d="M24 80 Q28 46 60 46 Q92 46 96 80Z" fill="#b45309"/><circle cx="60" cy="58" r="10" fill="#fbbf24" stroke="#92400e" stroke-width="3"/></svg></div>`;
-  const box=area.querySelector('.sh'), sky=area.querySelector('.sh-sky'), can=area.querySelector('.sh-can'), brl=area.querySelector('.sh-brl');
-  const wraps=[...area.querySelectorAll('.sh-w')], btns=wraps.map(w=>w.firstElementChild), qs=[...area.querySelectorAll('.tile.q')];
-  const later1=k=>qs.forEach((q,j)=>{ if(j>k) q.classList.add('wait'); else q.classList.remove('wait'); });
-  later1(0);
-  // biggest balloons that fit on a grid without touching (a balloon with its string is 1.25 times as tall as wide)
-  const fit=()=>{ const W2=sky.clientWidth, H2=sky.clientHeight, gx=14, gy=18; let c=1, b=0;
-    for(let k=1;k<=n;k++){ const rows=Math.ceil(n/k), s=Math.min(W2/k-gx,(H2/rows-gy)/1.25,150); if(s>b){ b=s; c=k; } }
-    b=Math.max(56,Math.floor(b)); sky.style.setProperty('--b',b+'px');
-    const rows=Math.ceil(n/c), ch=H2/rows;
-    wraps.forEach((w,i)=>{ const row=Math.floor(i/c), inRow=Math.min(c,n-row*c), cw=W2/inRow, fx=Math.min(Math.max(0,cw-b-gx),b*.7), fy=Math.min(Math.max(0,ch-b*1.25-gy),b*.5);
-      w.style.left=((i%c)*cw+(cw-b)/2+(jit[i][0]-.5)*fx)+'px'; w.style.top=(row*ch+(ch-b*1.25)/2+(jit[i][1]-.5)*fy)+'px'; }); };
-  fit(); addEventListener('resize',fit); api.onClean(()=>removeEventListener('resize',fit));
-  let gi=0, flying=false;
-  const hint=()=>{ const k=r.targets.findIndex(t=>t.key===r.goals[gi]); btns[k].classList.add('glow'); };
-  const move=(el,x0,y0,x1,y1,ms,fade)=>{ if(el.animate) el.animate([{transform:`translate(${x0}px,${y0}px)`,opacity:1},{transform:`translate(${x1}px,${y1}px)`,opacity:fade?0:1}],{duration:ms,fill:'forwards',easing:fade?'ease-in':'linear'}); else el.style.transform=`translate(${x1}px,${y1}px)`; };
-  const land=(i,ball,x,y)=>{
-    flying=false; const b=btns[i], w=wraps[i], t=r.targets[i];
-    if(t.key!==r.goals[gi]){ w.classList.remove('aim'); move(ball,x,y,x+(Math.random()<.5?-60:60),y+130,420,true); setTimeout(()=>ball.remove(),430); api.no(b,hint); return; }
-    ball.remove(); btns.forEach(e=>e.classList.remove('glow')); b.disabled=true; b.classList.add('popped'); Sound.play('pop');
-    if(qs[gi]){ qs[gi].classList.remove('q'); qs[gi].innerHTML=t.view; anim(qs[gi],'bounce'); }
-    gi++; later1(gi);
-    if(gi===r.goals.length) api.ok(w,r.after); else api.part(w,t.key.toUpperCase());
-  };
-  btns.forEach((b,i)=>b.addEventListener('click',()=>{
-    if(Game.busy||flying||b.disabled) return;
-    flying=true; wraps[i].classList.add('aim');
-    const o=box.getBoundingClientRect(), c=can.getBoundingClientRect(), g=b.getBoundingClientRect(), k=c.width/120;
-    const px=c.left+60*k-o.left, py=c.top+58*k-o.top, tx=g.left+g.width/2-o.left, ty=g.top+g.height/2-o.top;
-    const a=Math.atan2(tx-px,py-ty), len=58*k; brl.style.transform=`rotate(${a}rad)`;
-    const ball=document.createElement('i'); ball.className='sh-ball'; ball.style.opacity=0; box.appendChild(ball);
-    later(()=>{ ball.style.opacity=1; Sound.play('shoot'); move(ball,px+Math.sin(a)*len,py-Math.cos(a)*len,tx,ty,300); later(()=>land(i,ball,tx,ty),300); },130);
-  }));
+/* -- balloon shooter: tap a target, the shooter turns and fires at it. Four worlds, one every ten levels -- */
+const SH_COLS={sky:['#ef4444','#3b82f6','#16a34a','#a855f7','#f97316','#ec4899','#0d9488'],sea:['#0891b2','#7c3aed','#db2777','#ea580c','#059669','#2563eb','#c026d3'],
+  space:['#dc2626','#2563eb','#c2410c','#7c3aed','#0f766e','#be185d','#4d7c0f'],fair:['#e11d48','#2563eb','#ea580c','#16a34a','#9333ea','#0d9488','#db2777']};
+const SH_SCENE={
+  sky:`<i class="sc-sun"></i><i class="sc-cl" style="left:8%;top:8%"></i><i class="sc-cl" style="left:58%;top:3%;--z:.7"></i><i class="sc-cl" style="left:74%;top:42%;--z:.85"></i>
+    <svg class="sc-gr" viewBox="0 0 400 100" preserveAspectRatio="none"><path d="M0 60 Q80 10 180 55 T400 40 V100 H0Z" fill="#86efac"/><path d="M0 80 Q110 40 230 78 T400 66 V100 H0Z" fill="#4ade80"/></svg>`,
+  sea:`<i class="sc-ray" style="left:16%"></i><i class="sc-ray" style="left:52%"></i><span class="sc-e swim" style="top:30%">🐠</span><span class="sc-e swim b" style="top:62%">🐡</span>
+    <svg class="sc-gr" viewBox="0 0 400 100" preserveAspectRatio="none"><path d="M0 74 Q100 50 210 74 T400 66 V100 H0Z" fill="#fcd34d"/></svg>
+    <svg class="sc-side" viewBox="0 0 80 100"><path d="M18 100 Q4 76 20 56 Q32 34 16 12" stroke="#15803d" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M44 100 Q60 80 46 62 Q36 46 48 32" stroke="#22c55e" stroke-width="8" fill="none" stroke-linecap="round"/></svg>`,
+  space:`<i class="sc-stars"></i><i class="sc-moon"></i><svg class="sc-gr" viewBox="0 0 400 100" preserveAspectRatio="none"><path d="M0 66 Q200 34 400 66 V100 H0Z" fill="#64748b"/><ellipse cx="70" cy="80" rx="26" ry="6" fill="#475569"/><ellipse cx="320" cy="76" rx="34" ry="7" fill="#475569"/></svg>`,
+  fair:`<i class="sc-stars"></i><svg class="sc-wheel" viewBox="0 0 200 200"><path d="M100 100 L60 198 M100 100 L140 198" stroke="#a78bfa" stroke-width="7"/><g class="sc-spin"><circle cx="100" cy="100" r="78" fill="none" stroke="#c4b5fd" stroke-width="6"/>${[0,1,2,3,4,5,6,7].map(i=>{ const a=i*Math.PI/4, x=(100+Math.cos(a)*78).toFixed(1), y=(100+Math.sin(a)*78).toFixed(1);
+    return `<path d="M100 100 L${x} ${y}" stroke="#a78bfa" stroke-width="3"/><circle cx="${x}" cy="${y}" r="13" fill="${['#f43f5e','#facc15','#22c55e','#38bdf8'][i%4]}"/>`; }).join('')}</g></svg>
+    <i class="sc-bulbs"></i><i class="sc-tent"></i>`
+};
+/* shooter pictures: .sh-brl turns around (60,58) */
+function gunSvg(id){
+  const base=c=>`<path d="M24 80 Q28 46 60 46 Q92 46 96 80Z" fill="${c}"/>`, can=(a,b,c,d,e)=>`<g class="sh-brl"><rect x="46" y="2" width="28" height="56" rx="7" fill="${a}"/><rect x="42" y="0" width="36" height="11" rx="5" fill="${b}"/><rect x="46" y="32" width="28" height="7" fill="${c}"/></g>${base(d)}<circle cx="60" cy="58" r="10" fill="${e}" stroke="#92400e" stroke-width="3"/>`;
+  const g={ cannon:()=>can('#475569','#334155','#fbbf24','#b45309','#fbbf24'), gold:()=>can('#fbbf24','#d97706','#fef3c7','#d97706','#fef9c3')+'<path d="M60 51 l2 5 5 .4 -4 3.4 1.3 5 -4.3 -2.8 -4.3 2.8 1.3 -5 -4 -3.4 5 -.4z" fill="#f59e0b"/>',
+    bow:()=>`<g class="sh-brl"><path d="M22 40 Q60 -14 98 40" stroke="#92400e" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M22 40 L60 56 L98 40" stroke="#e2e8f0" stroke-width="2.5" fill="none"/><path d="M60 58 V6" stroke="#fbbf24" stroke-width="5"/><path d="M60 -6 L51 11 H69Z" fill="#e11d48"/></g>${base('#15803d')}`,
+    rocket:()=>`<g class="sh-brl"><path d="M46 44 L34 60 H86 L74 44Z" fill="#dc2626"/><path d="M60 -6 Q78 12 76 54 H44 Q42 12 60 -6Z" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2"/><path d="M60 -6 Q70 4 73 16 H47 Q50 4 60 -6Z" fill="#dc2626"/><circle cx="60" cy="30" r="7" fill="#38bdf8" stroke="#475569" stroke-width="3"/></g>${base('#475569')}`,
+    water:()=>`<g class="sh-brl"><rect x="50" y="8" width="20" height="50" rx="6" fill="#22c55e"/><rect x="45" y="0" width="30" height="12" rx="4" fill="#f97316"/></g><rect x="28" y="46" width="64" height="34" rx="14" fill="#0ea5e9"/><path d="M34 62 q7 -6 13 0 t13 0 t13 0 t13 0 V72 Q86 78 78 78 H42 Q34 78 34 72Z" fill="#7dd3fc"/>` };
+  return `<svg class="sh-can" viewBox="0 0 120 80" aria-hidden="true">${(g[id]||g.cannon)()}</svg>`;
+}
+const SH_SHOT={ bow:'<svg viewBox="0 0 20 60"><path d="M10 60 V12" stroke="#fbbf24" stroke-width="4"/><path d="M10 0 L2 16 H18Z" fill="#e11d48"/><path d="M10 60 L4 52 M10 60 L16 52 M10 52 L4 44 M10 52 L16 44" stroke="#fff" stroke-width="2.5"/></svg>',
+  rocket:'<svg viewBox="0 0 20 60"><path d="M10 2 Q18 12 17 38 H3 Q2 12 10 2Z" fill="#f1f5f9" stroke="#64748b"/><path d="M3 30 L-2 42 H22 L17 30Z" fill="#dc2626"/><path d="M5 42 L10 60 L15 42Z" fill="#fbbf24"/></svg>',
+  water:'<svg viewBox="0 0 20 60"><path d="M10 4 Q20 26 17 38 A8 8 0 0 1 3 38 Q0 26 10 4Z" fill="#38bdf8" stroke="#0284c7" stroke-width="1.5"/></svg>' };
+function shGun(){ const g=SH_GUNS.find(x=>x.id===Store.data.shooter); return g&&Store.gunOpen(g)?g.id:'cannon'; }
+/* coloured bits flying out of a hit target */
+function shBurst(el,n,cols){ const r=el.getBoundingClientRect(), x=r.left+r.width/2, y=r.top+r.height/2;
+  for(let k=0;k<n;k++){ const s=document.createElement('span'), a=Math.PI*2*k/n+Math.random()*.4, d=55+Math.random()*85, z=8+Math.random()*12; s.className='spk dot'; s.style.cssText=`left:${x}px;top:${y}px;width:${z}px;height:${z}px;background:${cols[k%cols.length]}`;
+    s.style.setProperty('--dx',Math.cos(a)*d+'px'); s.style.setProperty('--dy',Math.sin(a)*d+'px'); document.body.appendChild(s); setTimeout(()=>s.remove(),850); } }
+const SH_RAIN=['#ef4444','#f97316','#facc15','#22c55e','#3b82f6','#a855f7'];
+/* builds the scene and the shooter; play(r,done) puts one question on it */
+function shStage(area,api,extra){
+  const wi=Math.max(0,Math.min(3,Math.floor(Game.lvl/10)-1)), w=SH_WORLDS[wi].id, scr=$('#scr-game'), gun=shGun();
+  const still=!!(W.matchMedia&&W.matchMedia('(prefers-reduced-motion: reduce)').matches), glide=!still && Game.lvl>=25 && Game.lvl%10>=5;
+  scr.dataset.w=w; api.onClean(()=>{ delete scr.dataset.w; });
+  area.classList.add('t-shoot');
+  area.innerHTML=`<div class="sh-scene" aria-hidden="true">${SH_SCENE[w]}</div><div class="sh${glide?' glide':''}"><div class="sh-top"><div class="show sh-show"></div>${extra||''}</div><div class="sh-sky"></div>
+    <div class="sh-base"><div class="sh-streak" aria-hidden="true"><i></i><i></i><i></i></div>${gunSvg(gun)}</div></div>`;
+  area.querySelectorAll('.sc-e').forEach(e=>{ e.innerHTML=pic(e.textContent); });
+  const box=area.querySelector('.sh'), sky=area.querySelector('.sh-sky'), can=area.querySelector('.sh-can'), brl=area.querySelector('.sh-brl'), showEl=area.querySelector('.sh-show'), pips=[...area.querySelectorAll('.sh-streak i')];
+  const asp=w==='sky'?1.25:1.06; let flying=false, fit=()=>{}, tick=null, raf=0;
+  const streak=()=>{ pips.forEach((p,i)=>p.classList.toggle('on',i<Game.streak)); box.classList.toggle('rainbow',Game.streak>=3); };
+  streak();
+  const onSize=()=>fit(); addEventListener('resize',onSize); api.onClean(()=>removeEventListener('resize',onSize));
+  if(glide){ let last=0, t=Math.random()*20; const loop=now=>{ const dt=last?Math.min(.05,(now-last)/1000):0; last=now; if(!flying) t+=dt; if(tick) tick(t); raf=requestAnimationFrame(loop); };
+    raf=requestAnimationFrame(loop); api.onClean(()=>cancelAnimationFrame(raf)); }
+  /* fire one shot from the shooter to the middle of el, then call land */
+  function fire(el,land){
+    const o=box.getBoundingClientRect(), c=can.getBoundingClientRect(), g=el.getBoundingClientRect(), k=c.width/120;
+    const px=c.left+60*k-o.left, py=c.top+58*k-o.top, x=g.left+g.width/2-o.left, y=g.top+g.height/2-o.top, a=Math.atan2(x-px,py-y), len=58*k;
+    brl.style.transform=`rotate(${a}rad)`;
+    const shot=document.createElement('i'); shot.className='sh-ball '+(SH_SHOT[gun]?'fig':gun); shot.innerHTML=`<b style="transform:rotate(${a}rad)">${SH_SHOT[gun]||''}</b>`; shot.style.opacity=0; box.appendChild(shot);
+    later(()=>{ shot.style.opacity=1; Sound.play('shoot'); move(shot,px+Math.sin(a)*len,py-Math.cos(a)*len,x,y,300); later(()=>land(shot,x,y),300); },130);
+  }
+  function move(el,x0,y0,x1,y1,ms,fade){ const to=`translate(${x1}px,${y1}px)`; if(el.animate) el.animate([{transform:`translate(${x0}px,${y0}px)`,opacity:1},{transform:to,opacity:fade?0:1}],{duration:ms,fill:'forwards',easing:fade?'ease-in':'linear'}); else el.style.transform=to; }
+  function play(r,done,onWrong){
+    const n=r.targets.length, cols=shuffle(SH_COLS[w]), jit=r.targets.map(()=>[Math.random(),Math.random()]);
+    showEl.innerHTML=r.show||''; showEl.hidden=!r.show; $('#g-prompt').textContent=r.prompt;
+    sky.innerHTML=r.targets.map((t,i)=>`<div class="sh-w" style="--bc:${cols[i%cols.length]};--d:-${(Math.random()*4).toFixed(2)}s"><button class="sh-b" data-i="${i}" aria-label="${t.key}">${t.view}</button></div>`).join('');
+    const wraps=[...sky.children], btns=wraps.map(e=>e.firstElementChild), qs=[...showEl.querySelectorAll('.tile.q')], left=r.goals.slice(); let gi=0;
+    const wait=()=>qs.forEach((q,j)=>q.classList.toggle('wait',j>gi)); wait();
+    // the biggest targets that fit on a grid without touching; gliding rows keep some room to slide
+    fit=()=>{ const W2=sky.clientWidth, H2=sky.clientHeight, gx=glide?12:14, gy=glide?6:18, room=glide?.55:0; let c=1, b=0;
+      for(let k=1;k<=n;k++){ const rows=Math.ceil(n/k), s=Math.min(W2/(k+room)-gx,(H2/rows-gy)/asp,150); if(s>b){ b=s; c=k; } }
+      b=Math.max(48,Math.floor(b)); sky.style.setProperty('--b',b+'px');
+      const rows=Math.ceil(n/c), ch=H2/rows;
+      wraps.forEach((e,i)=>{ const row=Math.floor(i/c), inRow=Math.min(c,n-row*c), cw=W2/inRow, fx=glide?0:Math.min(Math.max(0,cw-b-gx),b*.7), fy=glide?0:Math.min(Math.max(0,ch-b*asp-gy),b*.5);
+        e.style.left=(glide ? gx/2+(i%c)*(b+gx) : (i%c)*cw+(cw-b)/2+(jit[i][0]-.5)*fx)+'px'; e.style.top=(row*ch+(ch-b*asp)/2+(jit[i][1]-.5)*fy)+'px'; });
+      tick = glide ? t=>wraps.forEach((e,i)=>{ const row=Math.floor(i/c), room2=Math.max(0,W2-Math.min(c,n-row*c)*(b+gx)), sp=Math.min(.55,90/(room2||1)); e.style.transform=`translateX(${(room2*(.5+.5*Math.sin(t*sp+row*1.9))).toFixed(1)}px)`; }) : null; };
+    fit(); requestAnimationFrame(()=>fit());
+    const need=k=>r.any?left.includes(k):left[0]===k;
+    const hint=()=>{ const k=r.targets.findIndex((t,j)=>!btns[j].disabled&&need(t.key)); if(k>=0) btns[k].classList.add('glow'); };
+    const land=(i,shot,x,y)=>{
+      flying=false; const b=btns[i], e=wraps[i], t=r.targets[i]; e.classList.remove('aim');
+      if(!need(t.key)){ Game.streak=0; streak(); move(shot,x,y,x+(Math.random()<.5?-60:60),y+130,420,true); setTimeout(()=>shot.remove(),430); if(onWrong) onWrong(); api.no(b,hint); return; }
+      shot.remove(); btns.forEach(q=>q.classList.remove('glow')); b.disabled=true; b.classList.add('popped'); Sound.play('pop');
+      const rainbow=Game.streak>=3; Game.streak++; shBurst(e,rainbow?26:12,rainbow||w==='fair'?SH_RAIN:w==='sea'?['#e0f2fe','#7dd3fc','#fff']:w==='space'?['#fde047','#fff','#fb923c']:[cols[i%cols.length],'#fff']);
+      if(Game.streak===3) Sound.play('sparkle'); streak();
+      if(qs[gi]){ qs[gi].classList.remove('q'); qs[gi].innerHTML=t.key.length>3?numV(t.key):t.view; if(t.key.length>3) qs[gi].classList.add('wide'); anim(qs[gi],'bounce'); }
+      left.splice(left.indexOf(t.key),1); gi++; wait();
+      if(!left.length) done(e); else api.part(e,t.key);
+    };
+    btns.forEach((b,i)=>b.addEventListener('click',()=>{ if(Game.busy||flying||b.disabled||!left.length) return; flying=true; wraps[i].classList.add('aim'); fire(b,(s,x,y)=>land(i,s,x,y)); }));
+  }
+  return { play, fire, box };
+}
+RENDER.shoot = (r,area,api)=>{ shStage(area,api).play(r,el=>api.ok(el,r.after)); };
+
+/* -- boss: a friendly monster; every right answer takes one of its hearts -- */
+const SH_MON=['#22c55e','#f97316','#a855f7','#ec4899'];
+function monsterSvg(c){ return `<svg viewBox="0 0 120 110" aria-hidden="true"><path d="M30 30 L20 6 L44 20Z M90 30 L100 6 L76 20Z" fill="#fde68a"/><path d="M60 14 C100 14 110 46 108 76 C107 100 96 104 86 98 C78 108 68 108 60 100 C52 108 42 108 34 98 C24 104 13 100 12 76 C10 46 20 14 60 14Z" fill="${c}"/><ellipse cx="60" cy="80" rx="28" ry="16" fill="rgba(255,255,255,.28)"/>
+  <g class="m-ok"><circle cx="42" cy="46" r="13" fill="#fff"/><circle cx="78" cy="46" r="13" fill="#fff"/><circle cx="44" cy="48" r="6" fill="#1e293b"/><circle cx="76" cy="48" r="6" fill="#1e293b"/><path d="M40 68 Q60 88 80 68Z" fill="#7f1d1d"/><path d="M50 69 h8 v6 h-8z M62 69 h8 v6 h-8z" fill="#fff"/></g>
+  <g class="m-ko" fill="none" stroke="#1e293b" stroke-width="5" stroke-linecap="round"><path d="M34 38 L50 54 M50 38 L34 54 M70 38 L86 54 M86 38 L70 54 M46 74 Q53 66 60 74 T74 74"/></g></svg>`; }
+RENDER.boss = (r,area,api)=>{
+  const n=r.subs.length, wi=Math.max(0,Math.min(3,Math.floor(Game.lvl/10)-1));
+  const st=shStage(area,api,`<div class="sh-boss"><div class="sh-mon">${monsterSvg(SH_MON[wi])}</div><div class="sh-hearts">${'<i>❤️</i>'.repeat(n)}</div></div>`);
+  const boss=area.querySelector('.sh-boss'), mon=area.querySelector('.sh-mon'), hearts=[...area.querySelectorAll('.sh-hearts i')]; hearts.forEach(h=>{ h.innerHTML=pic(h.textContent); });
+  let k=0; const giggle=()=>anim(mon,'wobble');
+  const ask=()=>{ const q=r.subs[k]; r.prompt=q.prompt; st.play(q,()=>{
+      Sound.play('chime'); later(()=>st.fire(mon,shot=>{ shot.remove(); shBurst(mon,14,SH_RAIN); anim(mon,'bounce'); Sound.play('pop'); hearts[n-1-k].classList.add('gone'); k++;
+        if(k<n){ r.say=r.subs[k].say; later(()=>{ ask(); Voice.say((q.after?q.after+' ':'')+r.say); },500); }
+        else { boss.classList.add('ko'); mon.insertAdjacentHTML('beforeend',`<span class="sh-gem">${art('💎')}</span>`); api.ok(mon,'You beat the Giggle Monster!'); } }),450);
+    },giggle); };
+  ask(); later(()=>{ if(k===0) r.say=r.subs[0].say; },1500);
 };
 
 /* -- memory cards -- */
@@ -2383,9 +2611,9 @@ function startPlay(){
 function map(){
   show('map'); const d=Store.data;
   $('#map-av').innerHTML=pic(d.avatar); $('#map-name').textContent=d.name||'Friend'; $('#map-stars').textContent=Store.total();
-  $('#islands').innerHTML=MODULES.map((m,i)=>{ const s=Store.playStars(m.id).reduce((a,b)=>a+b,0), flag=Store.tierDone(m.id,1)?'🥇':'';
+  $('#islands').innerHTML=MODULES.map((m,i)=>{ const s=Store.playStars(m.id).reduce((a,b)=>a+b,0), flag=mapFlag(m);
     return `<button class="island" data-i="${i}" style="--c:${m.color};--d:${(i%4)*.3}s"><span class="isl-land">${art(m.icon,'isl-ico')}${flag?`<span class="isl-flag">${pic(flag)}</span>`:''}</span>
-      <span class="isl-name">${m.name}</span><span class="isl-stars">⭐ ${s}/${PLAY*3}</span></button>`; }).join('');
+      <span class="isl-name">${m.name}</span><span class="isl-stars">⭐ ${s}/${playN(m)*3}</span></button>`; }).join('');
   $$('#islands .island').forEach(b=>b.addEventListener('click',()=>{ Sound.play('pop'); openModule(+b.dataset.i); }));
 }
 function openModule(i){
@@ -2394,9 +2622,10 @@ function openModule(i){
   const st=Store.starsOf(m.id); let nextL=-1;
   const btn=l=>{ const s=st[l], open=Store.unlocked(m.id,l); if(open&&!s&&nextL<0) nextL=l;
     return `<button class="lvl ${l>=TIER?'gold':''} ${open?'':'locked'}" data-l="${l}" aria-label="Level ${l+1}">${open?`<b>${l+1}</b><span class="st">${starsHtml(s)}</span>`:'<b>🔒</b>'}</button>`; };
-  const sec=t=>`<div class="lv-sec ${t?'gold':''}"><h3 class="lv-h">${t?'🥇 Gold Levels 11–20':'⭐ Levels 1–10'} ${Store.tierDone(m.id,t)?(t?'🥇':'🏆'):''}</h3>
+  const sec=t=>`<div class="lv-sec ${t?'gold':''} ${m.worlds&&t?'w-'+m.worlds[t-1].id:''}"><h3 class="lv-h">${m.worlds||!t?tierIc(m,t)+' ':'🥇 '}${tierNm(m,t)} ${Store.tierDone(m.id,t)?(t?'🥇':'🏆'):''}</h3>
     <div class="lv-grid">${[...Array(TIER).keys()].map(k=>btn(t*TIER+k)).join('')}</div></div>`;
-  $('#lv-grid').innerHTML=[0,1].filter(t=>(t+1)*TIER>FIRST).map(sec).join('');
+  $('#lv-grid').innerHTML=(m.worlds?'<div class="guns" id="guns"></div>':'')+tiersOf(m.id).filter(t=>(t+1)*TIER>FIRST).map(sec).join('');
+  if(m.worlds) drawGuns();
   if(nextL>=0){ const nb=$(`#lv-grid .lvl[data-l="${nextL}"]`); nb.classList.add('next'); if(nextL>=FIRST+5) requestAnimationFrame(()=>{ try{ nb.scrollIntoView({block:'center'}); }catch(e){} }); }
   $$('#lv-grid .lvl').forEach(b=>b.addEventListener('click',()=>{ const l=+b.dataset.l;
     if(Store.unlocked(m.id,l)){ Sound.play('pop'); Game.start(i,l); }
@@ -2404,24 +2633,35 @@ function openModule(i){
   later(()=>Voice.say(`${m.name}! ${m.intro} Pick a level, ${nameSay()}!`),200);
 }
 
+/* ---- choose a shooter ---- */
+function drawGuns(){
+  const now=shGun();
+  $('#guns').innerHTML=SH_GUNS.map(g=>{ const open=Store.gunOpen(g); return `<button class="gun ${open?'':'locked'} ${g.id===now?'on':''}" data-g="${g.id}" aria-label="${g.nm}${open?'':', finish level '+g.lv}">${gunSvg(g.id)}${open?'':`<span>🔒 ${g.lv}</span>`}</button>`; }).join('');
+  $$('#guns .gun').forEach(b=>b.addEventListener('click',()=>{ const g=SH_GUNS.find(x=>x.id===b.dataset.g);
+    if(!Store.gunOpen(g)){ Sound.play('soft'); anim(b,'wobble'); Voice.say(`Finish level ${g.lv} to get the ${g.nm}!`); return; }
+    Store.data.shooter=g.id; Store.save(); Sound.play('pop'); drawGuns(); Voice.say(g.nm+'!'); }));
+}
+
 /* ---- level complete ---- */
 function celebrate(mi,lvl,stars,tier){
-  const m=MODULES[mi], d=Store.data, moduleDone=tier>=0, gold=tier===1; show('done');
+  const m=MODULES[mi], d=Store.data, moduleDone=tier>=0, gold=tier>=1, gun=Game.newGun, tn=m.worlds&&gold?tierNm(m,tier):''; Game.newGun=null; show('done');
   const dt=$('#d-title'); dt.textContent=`🎉 Hurray ${nameShow()}! 🎉`; dt.classList.remove('hurray'); void dt.offsetWidth; dt.classList.add('hurray');
   const sp=$$('#d-stars span'); sp.forEach(s=>s.classList.remove('lit'));
   const stk=$('#d-sticker'); stk.classList.remove('on'); stk.innerHTML=`${art(STICKERS[mi][lvl])}<span>New sticker!</span>`;
   const btns=[];
   if(moduleDone) btns.push(`<button class="btn purple" id="d-cert">${gold?'🥇 Gold Certificate':'📜 My Certificate'}</button>`);
-  else if(lvl<LEVELS-1) btns.push(`<button class="btn" id="d-next">▶ Next Level</button>`);
+  if(lvl<lvN(m.id)-1 && (!moduleDone||m.worlds)) btns.push(`<button class="btn" id="d-next">▶ Next Level</button>`);
+  if(gun) btns.push(`<button class="btn purple" id="d-gun">🎯 Use the ${gun.nm}</button>`);
   btns.push(`<button class="btn blue" id="d-again">🔁 Again</button>`, `<button class="btn orange" id="d-map">🏝️ Map</button>`);
   $('#d-btns').innerHTML=btns.join('');
   const on=(id,f)=>{ const e=$('#'+id); if(e) e.addEventListener('click',f); };
   on('d-cert',()=>showCert(mi,'levels',tier)); on('d-next',()=>Game.start(mi,lvl+1)); on('d-again',()=>Game.start(mi,lvl)); on('d-map',()=>openModule(mi));
+  on('d-gun',()=>{ d.shooter=gun.id; Store.save(); Sound.play('pop'); const b=$('#d-gun'); b.textContent='✅ '+gun.nm; anim(b,'bounce'); });
   Confetti.start(5000); Sound.play('fanfare');
   later(()=>Sound.applause(3.6),500);
-  const line=fresh('done',DONE_LINES).say;
+  const line=fresh('done',DONE_LINES).say+(gun?` You unlocked the ${gun.nm}!`:'');
   const t0=Date.now();
-  later(()=>Voice.say(!moduleDone?line:gold?`${line} And you finished all the gold levels of ${m.name}! You earned a gold certificate!`:`${line} And you finished all of ${m.name}! You earned a certificate!`,
+  later(()=>Voice.say(!moduleDone?line:gold?`${line} And you finished ${tn||'all the gold levels'} of ${m.name}! You earned a gold certificate!`:`${line} And you finished all of ${m.name}! You earned a certificate!`,
     ()=>{ if(moduleDone) later(()=>showCert(mi,'levels',tier),Math.max(1200,6000-(Date.now()-t0))); }),300);
   if(moduleDone){ const cb=$('#d-cert'); if(cb) cb.classList.add('glow'); }
   for(let k=0;k<stars;k++) later(()=>{ sp[k].classList.add('lit'); Sound.play('whoosh'); later(()=>Sound.play('sparkle'),350); },1000+k*600);
@@ -2431,7 +2671,7 @@ function celebrate(mi,lvl,stars,tier){
 /* ---- certificate ---- */
 let certReturn='map';
 function showCert(mi,ret,tier){
-  certReturn=ret||'map'; Game.mi=mi; tier=tier>0?1:0; const m=ALL[mi], d=Store.data, gold=tier===1; show('cert');
+  certReturn=ret||'map'; Game.mi=mi; tier=Math.max(0,tier||0); const m=ALL[mi], d=Store.data, gold=tier>=1; show('cert');
   const st=Store.tierStars(m.id,tier).reduce((a,b)=>a+b,0), ck=Store.certKey(m.id,tier);
   const when=d.certs[ck]?new Date(d.certs[ck]):new Date();
   const box=$('#cert-box'); box.classList.toggle('gold',gold);
@@ -2439,19 +2679,19 @@ function showCert(mi,ret,tier){
     <span class="corner" style="bottom:6px;left:10px">${art('🎈')}</span><span class="corner" style="bottom:6px;right:10px">${art('🎈')}</span>
     <div class="cert-top">${art(gold?'🥇':'🏆')}</div><h1>${gold?'Gold Certificate of Brilliance':'Certificate of Brilliance'}</h1><p class="cert-small">awarded to</p>
     <div class="cert-name">${art(d.avatar)} ${esc(nameShow())}</div><p class="cert-small">for completing</p>
-    <div class="cert-mod">${art(m.icon)} ${m.name}${gold?' – Gold Levels 11–20':''}</div><div class="cert-stars">⭐ ${st} / ${TIER*3} stars</div>
+    <div class="cert-mod">${art(m.icon)} ${m.name}${gold?' – '+tierNm(m,tier):''}</div><div class="cert-stars">⭐ ${st} / ${TIER*3} stars</div>
     <div class="cert-date">${when.toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'})}</div>`;
   Confetti.start(6000); Sound.play('fanfare'); later(()=>Sound.applause(8),600);
-  later(()=>Voice.say(gold?`Congratulations, ${nameSay()}! Here is your Gold Certificate of Brilliance for completing all the gold levels of ${m.name}!`
+  later(()=>Voice.say(gold?`Congratulations, ${nameSay()}! Here is your Gold Certificate of Brilliance for completing ${m.worlds?tierNm(m,tier)+' of':'all the gold levels of'} ${m.name}!`
     :`Congratulations, ${nameSay()}! Here is your Certificate of Brilliance for completing ${m.name}!`),300);
 }
 
 /* ---- sticker book ---- */
 function stickers(){
-  show('stickers'); const n=Store.stickerCount(); $('#sb-count').textContent=`${n}/${Store.shown().length*PLAY}`;
+  show('stickers'); const n=Store.stickerCount(); $('#sb-count').textContent=`${n}/${playSum(Store.shown())}`;
   $('#sb-body').innerHTML=Store.shown().map(m=>{ const i=ALL.indexOf(m), st=Store.starsOf(m.id);
-    const cb=t=>Store.tierDone(m.id,t)?`<button class="btn small purple" data-cert="${i}" data-tier="${t}">${t?'🥇 Gold':'📜 Certificate'}</button>`:'';
-    return `<div class="sb-mod"><div class="sb-head">${art(m.icon)}<span style="flex:1">${m.name}</span>${cb(0)}${cb(1)}</div>
+    const cb=t=>Store.tierDone(m.id,t)?`<button class="btn small purple" data-cert="${i}" data-tier="${t}">${t?(m.worlds?tierIc(m,t)+' '+m.worlds[t-1].nm:'🥇 Gold'):'📜 Certificate'}</button>`:'';
+    return `<div class="sb-mod"><div class="sb-head">${art(m.icon)}<span style="flex:1">${m.name}</span>${tiersOf(m.id).map(cb).join('')}</div>
       <div class="sb-grid">${STICKERS[i].slice(FIRST).map((e,k)=>`<button class="stk ${st[FIRST+k]?'':'locked'}" aria-label="sticker">${art(e)}</button>`).join('')}</div></div>`; }).join('');
   $$('#sb-body .stk').forEach(b=>b.addEventListener('click',()=>{ if(b.classList.contains('locked')){ anim(b,'wobble'); Sound.play('soft'); Voice.say('Finish a level to get this sticker!'); } else { anim(b,'bounce'); Sound.play('pop'); sparkle(b,5); } }));
   $$('#sb-body [data-cert]').forEach(b=>b.addEventListener('click',()=>showCert(+b.dataset.cert,'stickers',+b.dataset.tier)));
@@ -2464,7 +2704,7 @@ function parent(){
   show('parent'); const d=Store.data, s=d.settings;
   const mins=Math.floor((d.today===new Date().toDateString()?d.todaySec:0)/60);
   const rows=Store.shown().map(m=>{ const st=Store.playStars(m.id), lv=st.filter(x=>x>0).length, sum=st.reduce((a,b)=>a+b,0);
-    return `<tr><td>${m.icon} ${m.name}${Store.tierDone(m.id,1)?' 🥇':''}</td><td><div class="bar-mini"><i style="width:${lv*100/PLAY}%"></i></div></td><td>${lv}/${PLAY}</td><td>⭐ ${sum}/${PLAY*3}</td></tr>`; }).join('');
+    return `<tr><td>${m.icon} ${m.name}${Store.tierDone(m.id,1)?' 🥇':''}</td><td><div class="bar-mini"><i style="width:${lv*100/playN(m)}%"></i></div></td><td>${lv}/${playN(m)}</td><td>⭐ ${sum}/${playN(m)*3}</td></tr>`; }).join('');
   const tog=(k,lbl)=>`<div class="pc-row"><span>${lbl}</span><button class="tog ${s[k]?'on':''}" data-k="${k}">${s[k]?'ON':'OFF'}</button></div>`;
   $('#pc-body').innerHTML=`
    ${Store.ok?'':'<div class="pc-card warn">⚠️ This browser is not letting the game save. Progress will be lost when the page closes.</div>'}
@@ -2472,8 +2712,8 @@ function parent(){
      <div class="pc-row"><span>Name</span><input class="pc-in" id="pc-name" maxlength="16" value="${esc(d.name)}"></div>
      <div class="pc-row"><span>Say it like <small>(voice only)</small></span><span class="pc-say"><input class="pc-in" id="pc-say" maxlength="30" placeholder="e.g. Aa-ruhn" value="${esc(d.sayName||'')}"><button class="nav" id="pc-say-test" aria-label="Test how the name sounds">🔊</button></span></div>
      <div class="pc-row"><span>Buddy</span><div class="pc-av">${AVATARS.map(([e])=>`<button class="${e===d.avatar?'on':''}" data-av="${e}">${pic(e)}</button>`).join('')}</div></div></div>
-   <div class="pc-card"><h3>📊 Progress</h3><div class="pc-row"><span>Total stars</span><b>⭐ ${Store.total()} / ${Store.shown().length*PLAY*3}</b></div>
-     <div class="pc-row"><span>Stickers</span><b>${Store.stickerCount()} / ${Store.shown().length*PLAY}</b></div><div class="pc-row"><span>Played today</span><b>${mins} min</b></div>
+   <div class="pc-card"><h3>📊 Progress</h3><div class="pc-row"><span>Total stars</span><b>⭐ ${Store.total()} / ${playSum(Store.shown())*3}</b></div>
+     <div class="pc-row"><span>Stickers</span><b>${Store.stickerCount()} / ${playSum(Store.shown())}</b></div><div class="pc-row"><span>Played today</span><b>${mins} min</b></div>
      <table class="pc-table">${rows}</table></div>
    <div class="pc-card"><h3>⚙️ Settings</h3>${tog('sound','🔔 Sound effects')}${tog('voice','🗣️ Voice instructions')}
      <div class="pc-row"><span>⏰ Break reminder</span><select class="pc-sel" id="pc-break">${[0,10,15,20,30,45].map(v=>`<option value="${v}" ${+s.breakMin===v?'selected':''}>${v?v+' minutes':'Off'}</option>`).join('')}</select></div>
@@ -2536,7 +2776,7 @@ function boot(){
   holdable($('#break-hold'),3000,()=>Timer.close());
   Timer.start();
   welcome();
-  if(/[?&]debug\b/.test(location.search)) W.BI_DEBUG={Game,Store,Timer,celebrate,showCert,stickers,parent,map,openModule,welcome,MODULES,wsSolve,fresh,OK_LINES,NO_LINES,DONE_LINES,Voice,wbMask,WB_SHAPES};
+  if(/[?&]debug\b/.test(location.search)) W.BI_DEBUG={SH_GUNS,shGun,Game,Store,Timer,celebrate,showCert,stickers,parent,map,openModule,welcome,MODULES,wsSolve,fresh,OK_LINES,NO_LINES,DONE_LINES,Voice,wbMask,WB_SHAPES};
 }
 boot();
 })();
