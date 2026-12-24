@@ -4,12 +4,14 @@ Learning games for children aged 7–8 (Class 1–2): 12 islands, each with the 
 
 The easier levels 1–10 are no longer playable, so every island starts at level 11. Their code is still in the file because some gold levels reuse it. To bring them back, set `FIRST = 0` in `brain-island.html`.
 
+**Mystery Runner** is a 3D game: remember a magic picture, run around a misty farm and its buildings to find the 5 lost things, solve two puzzles, work out where the key is, and open the big door with a code you had to remember. Level 11 (Farm) is ready; the other worlds show a lock until they are built.
+
 Each finished level earns stars and a sticker. Finishing levels 11–20 of an island earns a Gold certificate. A grown-up can change settings in the Parent Corner: hold the 🔒 for 3 seconds.
 
 ## Play
 
 - **Online:** open the Streamlit app link.
-- **Offline:** open `brain-island.html` in any browser. Keep `brain-island-images.js` in the same folder for the 3D pictures; without it the game shows emoji instead.
+- **Offline:** open `brain-island.html` in any browser. Keep the three `.js` files in the same folder. Without `brain-island-images.js` the game shows emoji instead of 3D pictures; without the other two, Mystery Runner cannot be played.
 
 Progress is saved in the browser on each device. Stars from one device or browser don't carry over to another. To open every level at once, turn on **Unlock all levels** in the Parent Corner.
 
@@ -34,5 +36,7 @@ To share a version without Streamlit's own menu, add `?embed=true` to the app li
 |---|---|
 | `brain-island.html` | The whole game (works offline) |
 | `brain-island-images.js` | 3D pictures (Microsoft Fluent Emoji, MIT licence; see `THIRD_PARTY_NOTICES.md`) |
+| `mystery-runner.js` | The Mystery Runner game: level data, 3D world and puzzles |
+| `brain-island-3d.js` | 3D library (Three.js, MIT licence; see `THIRD_PARTY_NOTICES.md`) |
 | `streamlit_app.py` | Shows the game full-screen in Streamlit |
 | `requirements.txt`, `.streamlit/config.toml` | Streamlit settings |

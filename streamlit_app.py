@@ -1,8 +1,7 @@
 """Brain Island on Streamlit.
 
-The whole game lives in brain-island.html (plus the 3D pictures in
-brain-island-images.js). This app inlines both into one page and shows it
-full-screen in an iframe. Progress is kept in the browser's localStorage,
+The whole game lives in brain-island.html, plus the script files listed in
+SCRIPTS. This app inlines them all into one page and shows it full-screen in an iframe. Progress is kept in the browser's localStorage,
 per device, exactly like the offline file.
 """
 from pathlib import Path
@@ -11,8 +10,8 @@ import streamlit as st
 
 HERE = Path(__file__).parent
 GAME = HERE / "brain-island.html"
-IMAGES = HERE / "brain-island-images.js"
-IMG_TAG = '<script src="brain-island-images.js"></script>'
+# 3D pictures, the 3D library, and the Mystery Runner game
+SCRIPTS = [HERE / n for n in ("brain-island-images.js", "brain-island-3d.js", "mystery-runner.js")]
 
 st.set_page_config(
     page_title="Brain Island – Learning Games for Kids",
@@ -24,10 +23,11 @@ st.set_page_config(
 
 @st.cache_data(show_spinner=False)
 def game_html(stamp: float) -> str:
-    """The game with its picture file inlined (the iframe can't load relative files)."""
+    """The game with its script files inlined (the iframe can't load relative files)."""
     html = GAME.read_text(encoding="utf-8")
-    if IMAGES.exists():
-        html = html.replace(IMG_TAG, "<script>" + IMAGES.read_text(encoding="utf-8") + "</script>", 1)
+    for f in SCRIPTS:
+        if f.exists():
+            html = html.replace(f'<script src="{f.name}"></script>', "<script>" + f.read_text(encoding="utf-8") + "</script>", 1)
     return html
 
 
@@ -48,7 +48,7 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-html = game_html(GAME.stat().st_mtime + (IMAGES.stat().st_mtime if IMAGES.exists() else 0))
+html = game_html(sum(f.stat().st_mtime for f in [GAME, *SCRIPTS] if f.exists()))
 if hasattr(st, "iframe"):  # Streamlit 1.5x+
     st.iframe(html, height=900, alt="Brain Island learning games")
 else:  # older Streamlit
