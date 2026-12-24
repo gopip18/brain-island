@@ -265,6 +265,29 @@ svg .sglow,.sglow{animation:sglow 1s ease-in-out infinite}
 .mz-hint{flex:none;width:64px;height:64px;border-radius:50%;background:#fef9c3;font-size:32px;box-shadow:0 5px 0 rgba(0,0,0,.12)}
 .mz-hint:active{transform:translateY(3px)}
 
+/* balloon shooter */
+.play.t-shoot{padding:4px 10px 0;overflow:hidden}
+.sh{position:relative;flex:1;width:100%;max-width:1100px;min-height:0;display:flex;flex-direction:column;align-items:center}
+.sh-show{flex:none;min-height:0}
+.tile.sh-gap{background:rgba(255,255,255,.55);box-shadow:none;border:3px dotted #94a3b8}
+.tile.q.wait{animation:none;opacity:.5}
+.sh-sky{position:relative;flex:1;width:100%;min-height:0}
+.sh-w{position:absolute;width:var(--b);height:calc(var(--b)*1.25);animation:drift 4s ease-in-out infinite;animation-delay:var(--d)}
+.sh-w.aim{animation-play-state:paused}
+@keyframes drift{0%,100%{transform:translate(-4px,5px)}25%{transform:translate(4px,0)}50%{transform:translate(5px,-6px)}75%{transform:translate(-3px,-2px)}}
+.sh-b{position:relative;display:flex;align-items:center;justify-content:center;width:var(--b);height:calc(var(--b)*1.08);border-radius:50%/54% 54% 46% 46%;
+  background:radial-gradient(ellipse at 28% 22%,rgba(255,255,255,.8) 0 5%,transparent 20%),var(--bc);box-shadow:inset -7px -9px 0 rgba(0,0,0,.12),0 6px 10px rgba(0,0,0,.12)}
+.sh-b::before{content:'';position:absolute;left:calc(50% - 8px);top:calc(100% - 3px);border:8px solid transparent;border-top:none;border-bottom:10px solid var(--bc)}
+.sh-b::after{content:'';position:absolute;left:calc(50% - 1px);top:calc(100% + 6px);width:2px;height:calc(var(--b)*.17 - 6px);background:#64748b}
+.sh-l{font-size:calc(var(--b)*.52);line-height:1}
+.sh-l .n{color:#fff;-webkit-text-stroke:calc(var(--b)*.055) #1e293b;paint-order:stroke fill}
+.sh-b.popped{animation:shPop .28s ease-out forwards;pointer-events:none}
+@keyframes shPop{to{transform:scale(1.5);opacity:0}}
+.sh-can{flex:none;width:clamp(96px,20vmin,170px);height:auto;aspect-ratio:3/2;overflow:visible;pointer-events:none}
+.sh-brl{transform-origin:60px 58px;transition:transform .12s ease}
+.sh-ball{position:absolute;left:-13px;top:-13px;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#94a3b8,#1e293b 65%);pointer-events:none;z-index:5}
+@media (max-height:500px) and (orientation:landscape){.sh-show{position:absolute;left:0;bottom:6px;max-width:calc(50% - 48px);gap:5px}.sh-show .tile{--t:38px}.sh-can{width:78px}}
+
 /* water sort */
 .ws{display:flex;flex-direction:column;align-items:center;gap:18px;width:100%}
 .ws-tubes{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;padding-top:24px}
@@ -660,107 +683,60 @@ const numV = v=>`<b class="n">${v}</b>`;
 const wordV = (w,e)=>`${e?art(e):''}<b class="wd">${w}</b>`;
 
 /* =====================================================================
-   MODULE 1 – PATTERN MASTER
+   MODULE 1 – BALLOON SHOOTER (letters and numbers: find, in order, after, before, in between)
    ===================================================================== */
-const PAT_SETS = [
-  ['🔴','🔵','🟢','🟡','🟣','🟠'], ['🍎','🍌','🍇','🍊','🍓','🍉'], ['🐶','🐱','🐰','🐻','🐸','🐵'],
-  ['⭐','🌙','☀️','☁️','⚡','❄️'], ['❤️','💙','💚','💛','💜','🧡'], ['🚗','🚌','🚲','✈️','🚀','🚂'], ['🌸','🌻','🌷','🍀','🍁','🌵']
+const SHOOT_LV = [ // gold levels 11–20 (levels 1–10 are hidden and reuse the same table)
+  {k:'find',s:'A',n:4}, {k:'find',s:'1',n:5}, {k:'order',s:'A',len:4}, {k:'order',s:'1',len:5}, {k:'next',s:['A'],d:[1],n:4},
+  {k:'next',s:['A'],d:[-1],n:4}, {k:'next',s:['A','1','1'],d:[1,-1],n:5}, {k:'small'}, {k:'mid'}, {k:'champ'}
 ];
-const PAT_LV = [
-  {u:[[0,1]],r:[0],n:2,sets:[0,1,4]}, {u:[[0,1]],r:[0],n:3}, {u:[[0,1]],r:[0,1],n:3},
-  {u:[[0,0,1]],r:[0,1,2],n:3}, {u:[[0,1,1]],r:[0,1,2],n:3}, {u:[[0,1,2]],r:[0,1,2],n:4},
-  {u:[[0,0,1,1]],r:[0,1,2,3],n:4}, {mid:1,u:[[0,1,2],[0,0,1],[0,1,1],[0,0,1,1]],n:4},
-  {u:[[0,1,2,3],[0,1,0,2]],r:[0,1,2,3],n:4}, {grow:1,n:4},
-  /* gold 11–20 */
-  {u:[[0,1,2,3]],r:[0,1,2,3],n:4}, {u:[[0,1,0,2],[0,1,2,1]],r:[0,1,2,3],n:5},
-  {u:[[0,0,1,2],[0,1,1,2],[0,1,2,2]],r:[0,1,2,3],n:5}, {mid:1,u:[[0,1,2,3],[0,1,0,2],[0,0,1,2]],n:5},
-  {u:[[0,0,1,1,2]],r:[0,1,2,3,4],n:5}, {attr:1}, {skip:1}, {back:1}, {grow2:1}, {mix:[13,14,15,16,17,18]}
-];
-function genPattern(l){
-  const c=PAT_LV[l];
-  if(c.mix){ const r=genPattern(pick(c.mix)); r.sig='x'+r.sig; return r; }
-  if(c.grow) return genGrow();
-  if(c.attr) return genAttr();
-  if(c.skip||c.back) return genSkip(!!c.back);
-  if(c.grow2) return genGrow2();
-  const set = c.sets ? PAT_SETS[pick(c.sets)] : pick(PAT_SETS);
-  const unit = pick(c.u), k = Math.max(...unit)+1;
-  const items = sample(set,k);
-  const seq=[]; let hidden;
-  if(c.mid){ const len=unit.length*3; for(let j=0;j<len;j++) seq.push(items[unit[j%unit.length]]); hidden=unit.length+rnd(0,unit.length-1); }
-  else { const len=unit.length*2+pick(c.r); for(let j=0;j<=len;j++) seq.push(items[unit[j%unit.length]]); hidden=len; }
-  const answer = seq[hidden];
-  const pool = l===0 ? shuffle(without(set,items)) : shuffle(without(items,[answer])).concat(shuffle(without(set,items)));
-  const opts=[answer]; while(opts.length<c.n) opts.push(pool.shift());
-  const tiles = seq.map((x,j)=> j===hidden ? '<span class="tile q">?</span>' : `<span class="tile">${art(x)}</span>`).join('');
-  return { type:'choice',
-    prompt: c.mid ? 'What is missing?' : 'What comes next?',
-    say: c.mid ? 'Look at the pattern. Which picture is missing?' : 'Look at the pattern. What comes next?',
-    show:`<div class="row">${tiles}</div>`,
-    options: shuffle(opts).map(o=>({key:o,view:art(o)})), answer,
-    sig: unit.join('')+items.join('')+hidden, meta:{seq,hidden,unit} };
+/* a balloon is a script ('A' capital letters, 'a' small letters, '1' numbers) and a position in it, counted from 1 */
+const shMax = s=>s==='1'?100:26;
+const shLab = (s,v)=>s==='1'?String(v):String.fromCharCode((s==='a'?96:64)+v);
+const shSay = (s,v)=>s==='1'?String(v):'the letter '+shLab('A',v);
+const shTile = t=>`<span class="tile">${numV(t)}</span>`, SH_Q='<span class="tile q">?</span>', SH_GAP='<span class="tile sh-gap"></span>';
+/* the answer plus n-1 wrong balloons: close neighbours first, never one from ban */
+function shTargets(s,ans,n,ban,hi){
+  hi=hi||shMax(s); const set=new Set([ans]), ok=v=>v>=1&&v<=hi&&!ban.includes(v);
+  for(const d of shuffle([1,-1,2,-2,3,-3])){ if(set.size>=n) break; if(ok(ans+d)) set.add(ans+d); }
+  while(set.size<n){ const v=rnd(1,hi); if(ok(v)) set.add(v); }
+  return shuffle([...set]).map(v=>shT(s,v));
 }
-function genGrow(){
-  if(Math.random()<.5){
-    const e=pick(['⭐','🍎','🌸','🐞','🎈','⚽']), s=rnd(1,2), ans=s+3;
-    const grp=n=>`<span class="tile grp">${art(e).repeat(n)}</span>`;
-    const keys=shuffle([ans,ans-1,ans+1,ans+2]);
-    return { type:'choice', prompt:'What comes next?', say:'The pattern is growing! What comes next?',
-      show:`<div class="row">${grp(s)}${grp(s+1)}${grp(s+2)}<span class="tile q">?</span></div>`,
-      options: keys.map(k=>({key:k,view:`<span class="tile grp" style="box-shadow:none">${art(e).repeat(k)}</span>`})), oCls:'wide',
-      answer:ans, sig:'g'+e+s };
+const shT = (s,v)=>({key:shLab(s,v),view:numV(shLab(s,v))});
+function shRound(prompt,say,show,targets,goals,after,sig){ return { type:'shoot', prompt, say, show, targets, goals, after, sig }; }
+function shOrder(s,len,start,back){
+  const vs=Array.from({length:len},(_,i)=>back?start-i:start+i), first=shLab(s,start), w=s==='1'?'numbers':s==='a'?'small letters':'letters';
+  const p = back ? `Count back! Start with ${first}.` : `Shoot the ${w} in order! Start with ${first}.`;
+  return shRound(p, back?`Count back! Start with ${first}.`:`Shoot the ${w} in order! Start with ${shSay(s,start)}.`, SH_Q.repeat(len),
+    shuffle(vs).map(v=>shT(s,v)), vs.map(v=>shLab(s,v)), '', (back?'r':'o')+s+start);
+}
+/* what comes after / before (d = 1 / -1), or two after / two before (d = 2 / -2) */
+function shNext(s,d,n){
+  const two=Math.abs(d)===2, aft=d>0, m=Math.abs(d), v=aft?rnd(1,shMax(s)-m):rnd(1+m,shMax(s)), a=v+d, x=shLab(s,v), w=aft?'after':'before', it=s==='1'?'number':'letter';
+  const show = aft ? shTile(x)+(two?SH_GAP:'')+SH_Q : SH_Q+(two?SH_GAP:'')+shTile(x);
+  return shRound(`What comes ${two?'two ':''}${w} ${x}?`, `${two?'Skip one! ':''}Which ${it} comes ${two?'two ':'just '}${w} ${shSay(s,v)}?`, show,
+    shTargets(s,a,n,[v]), [shLab(s,a)], `${cap(shSay(s,a))} comes ${two?'two ':''}${w} ${shSay(s,v)}!`, 'n'+s+v+d);
+}
+function shMid(s){
+  const a=rnd(2,shMax(s)-1), x=shLab(s,a-1), y=shLab(s,a+1);
+  return shRound(`What comes between ${x} and ${y}?`, `What comes between ${shSay(s,a-1)} and ${shSay(s,a+1)}?`, shTile(x)+SH_Q+shTile(y),
+    shTargets(s,a,5,[a-1,a+1]), [shLab(s,a)], `${cap(shSay(s,a))} is in between!`, 'm'+s+a);
+}
+function genShoot(l,i){
+  const c=SHOOT_LV[l%SHOOT_LV.length];
+  switch(c.k){
+    case 'find': { const num=c.s==='1', hi=num?20:26, v=rnd(1,hi), x=shLab(c.s,v);
+      return shRound(`Shoot the ${num?'number':'letter'} ${x}!`, `Shoot the ${num?'number':'letter'} ${x}!`, '', shTargets(c.s,v,c.n,[],hi), [x], '', 'f'+x); }
+    case 'order': return shOrder(c.s, c.len, i===0 ? 1 : rnd(2,(c.s==='1'?20:26)-c.len+1)); // the first round is always A B C D / 1 2 3 4 5
+    case 'next': return shNext(pick(c.s), pick(c.d), c.n);
+    case 'small': { if(Math.random()<.4) return shOrder('a',5,rnd(1,22));
+      const v=rnd(1,26), X=shLab('A',v), x=shLab('a',v);
+      return shRound(`Shoot the small letter for ${X}!`, `Look at the big letter ${X}. Shoot the small letter ${X}!`, shTile(X)+SH_Q, shTargets('a',v,5,[]), [x], '', 's'+x); }
+    case 'mid': return shMid(pick(['A','1']));
+    default: { const t=rnd(0,5); // champion mix
+      if(t<=1) return shNext(pick(['A','1']), pick([2,-2]), 5);
+      if(t===2) return shOrder('1',5,rnd(6,30),true);
+      return genShoot(t===3?16:t===4?17:18); }
   }
-  const t=pick([{s:1,a:[1,12]},{s:2,a:[1,5]},{s:5,a:[1,2]},{s:10,a:[1,3]},{s:-1,a:[8,20]}]);
-  let a0 = t.s===2 ? 2*rnd(t.a[0],t.a[1]) : t.s===5 ? 5*rnd(t.a[0],t.a[1]) : t.s===10 ? 10*rnd(t.a[0],t.a[1]) : rnd(t.a[0],t.a[1]);
-  const seq=[a0,a0+t.s,a0+2*t.s], ans=a0+3*t.s;
-  const set=new Set([ans]); for(const d of shuffle([1,-1,t.s,-t.s,2,-2,t.s*2])){ if(set.size>=4) break; const v=ans+d; if(v>=0 && v!==seq[2] ) set.add(v); }
-  for(let v=ans+4; set.size<4; v++) if(v!==seq[2]) set.add(v);
-  return { type:'choice', prompt:'What number comes next?', say:`${seq.join(', ')}. What number comes next?`,
-    show:`<div class="row">${seq.map(n=>`<span class="tile"><b class="n">${n}</b></span>`).join('')}<span class="tile q">?</span></div>`,
-    options: shuffle([...set]).map(k=>({key:k,view:`<b class="n">${k}</b>`})), answer:ans, sig:'n'+seq.join(',') };
-}
-/* two things change at once: the shape follows one pattern, the colour another */
-function genAttr(){
-  const sh=sample(['circle','square','triangle','star','heart','diamond'],3), cl=sample(['red','blue','yellow','green','purple','orange'],3);
-  const su=pick([[0,1],[0,1,2],[0,0,1]]), cu = su.length===2 ? pick([[0,1,2],[0,1,1],[0,0,1]]) : [0,1];
-  const len=su.length*cu.length+rnd(0,1), at=i=>[sh[su[i%su.length]], cl[cu[i%cu.length]]];
-  const seq=[]; for(let i=0;i<len;i++) seq.push(at(i));
-  const [as,ac]=at(len), oS=pick(sh.filter(s=>s!==as)), oC=pick(cl.filter(c=>c!==ac));
-  return { type:'choice', prompt:'What comes next? Check the shape AND the colour!', say:'Look at the shapes and the colours. What comes next?',
-    show:`<div class="row">${seq.map(([s,c])=>`<span class="tile">${shapeIcon(s,COLORS[c])}</span>`).join('')}<span class="tile q">?</span></div>`,
-    options: shuffle([[as,ac],[as,oC],[oS,ac],[oS,oC]]).map(([s,c])=>({key:s+'-'+c,view:shapeIcon(s,COLORS[c])})),
-    answer:as+'-'+ac, sig:'t'+sh.join('')+cl.join('')+su.join('')+cu.join('')+len };
-}
-/* skip counting by 2, 5 or 10 (up to 100), forwards or backwards; the gap can be in the middle */
-function genSkip(back){
-  const s=pick([2,5,10]);
-  const a0 = !back ? (s===2?2*rnd(1,46):s===5?5*rnd(1,16):10*rnd(1,6)) : (s===2?2*rnd(4,50):s===5?5*rnd(4,20):10*rnd(4,10));
-  const d=back?-s:s, all=[0,1,2,3,4].map(i=>a0+i*d), hidden=Math.random()<.5?4:rnd(1,3), ans=all[hidden];
-  const vis=new Set(all.filter((_,i)=>i!==hidden)), set=new Set([ans]);
-  for(const x of shuffle([1,-1,2,-2,10,-10,s+1,-(s+1),s*2,-s*2])){ if(set.size>=4) break; const v=ans+x; if(v>=0&&v<=110&&!vis.has(v)) set.add(v); }
-  for(let v=ans+3; set.size<4; v++) if(!vis.has(v)) set.add(v);
-  const how = back ? `Count back in ${NUMW[s]}s.` : `Count in ${NUMW[s]}s.`;
-  return { type:'choice', prompt: hidden===4 ? (back?'Count back! What comes next?':'Skip count! What comes next?') : (back?'Count back! What is missing?':'Skip count! What is missing?'),
-    say:`${how} ${all.map((v,i)=>i===hidden?'what':v).join(', ')}?`,
-    show:`<div class="row">${all.map((v,i)=>i===hidden?'<span class="tile q">?</span>':`<span class="tile"><b class="n">${v}</b></span>`).join('')}</div>`,
-    options: shuffle([...set]).map(k=>({key:k,view:numV(k)})), answer:ans, after:`${all.join(', ')}!`, sig:'k'+all.join(',')+hidden };
-}
-/* growing by two pictures, or numbers growing by 3 or 4 */
-function genGrow2(){
-  if(Math.random()<.5){
-    const e=pick(['⭐','🍎','🌸','🐞','🎈','⚽']), s=rnd(1,2), ans=s+6;
-    const grp=n=>`<span class="tile grp">${art(e).repeat(n)}</span>`;
-    return { type:'choice', prompt:'What comes next?', say:'The pattern is growing! How many come next?',
-      show:`<div class="row">${grp(s)}${grp(s+2)}${grp(s+4)}<span class="tile q">?</span></div>`,
-      options: shuffle([ans,ans-1,ans+1,ans+2]).map(k=>({key:k,view:`<span class="tile grp" style="box-shadow:none">${art(e).repeat(k)}</span>`})), oCls:'wide',
-      answer:ans, sig:'G'+e+s };
-  }
-  const st=pick([3,4]), a0=st*rnd(1,4), seq=[a0,a0+st,a0+2*st,a0+3*st], ans=a0+4*st;
-  const set=new Set([ans]); for(const x of shuffle([1,-1,2,-2,st,-st+1])){ if(set.size>=4) break; const v=ans+x; if(v>0&&!seq.includes(v)) set.add(v); }
-  for(let v=ans+5; set.size<4; v++) set.add(v);
-  return { type:'choice', prompt:'What number comes next?', say:`${seq.join(', ')}. What number comes next?`,
-    show:`<div class="row">${seq.map(n=>`<span class="tile"><b class="n">${n}</b></span>`).join('')}<span class="tile q">?</span></div>`,
-    options: shuffle([...set]).map(k=>({key:k,view:numV(k)})), answer:ans, after:`It grows by ${NUMW[st]} each time!`, sig:'N'+seq.join(',') };
 }
 
 /* =====================================================================
@@ -1583,7 +1559,7 @@ function wbKey(cells,nx,cov){
    MODULE REGISTRY + STICKERS
    ===================================================================== */
 const MODULES = [
-  {id:'pattern',name:'Pattern Master',icon:'🔴',color:'#f43f5e',intro:'Find what comes next in the pattern!',gen:genPattern},
+  {id:'shoot',name:'Balloon Shooter',icon:'🎯',color:'#f43f5e',intro:'Shoot the balloons with the right letters and numbers!',gen:genShoot,rounds:l=>SHOOT_LV[l%SHOOT_LV.length].k==='order'?3:5},
   {id:'memory',name:'Memory Match',icon:'🃏',color:'#8b5cf6',intro:'Flip the cards and find the pairs!',gen:genMemory,rounds:l=>MEM_LV[l].r},
   {id:'odd',name:'Odd One Out',icon:'🔍',color:'#0ea5e9',intro:'Find the one that does not belong!',gen:genOdd},
   {id:'count',name:'Count & Compare',icon:'🔢',color:'#f59e0b',intro:"Let's count together!",gen:genCount},
@@ -1596,8 +1572,11 @@ const MODULES = [
   {id:'water',name:'Water Sort',icon:'🧪',color:'#d946ef',intro:'Pour the colours so each tube has just one colour!',gen:genWater,rounds:l=>[3,3,3,2,2,2,2,2,1,1, 1,1,1,1,1,1,1,1,1,1][l]},
   {id:'jigsaw',name:'Wooden Jigsaw',icon:'🧩',color:'#b45309',intro:'Fit the wooden blocks into the animal shape!',gen:genWood,rounds:l=>[3,3,2,2,2,2,1,1,1,1, 1,1,1,1,1,1,1,1,1,1][l]}
 ];
-const STICKERS = [ // 20 per island: levels 1–10, then the gold levels 11–20
-  ['🌈','🎨','🦄','🍭','🎀','🧩','🎯','🎠','🎡','🎆', '🪅','🎪','🎭','🪀','🧸','🪄','🎐','🏮','🎏','🪩'],
+/* islands that are no longer played: earned stars, stickers and certificates stay in the sticker book */
+const RETIRED = [{id:'pattern',name:'Pattern Master',icon:'🔴',color:'#f43f5e'}];
+const ALL = MODULES.concat(RETIRED);
+const STICKERS = [ // same order as ALL, 20 per island: levels 1–10, then the gold levels 11–20
+  ['⚡','🔥','🎉','🎁','🥳','🏈','🏐','⚽','⚾','🎩', '🚁','🛩️','🪁','🦅','✈️','🎸','🎺','🥁','🎹','🪷'],
   ['🃏','🐙','🦉','🐬','🐝','🐞','🦩','🦚','🐠','🐳', '🦈','🦭','🐡','🦜','🦢','🐊','🦎','🐍','🦂','🦞'],
   ['🔍','🦊','🐼','🐨','🐯','🦁','🐸','🐵','🦒','🐧', '🦥','🦬','🦛','🦏','🐫','🦙','🐆','🦃','🐅','🦫'],
   ['🎲','🍩','🍪','🧁','🍰','🎂','🍫','🍬','🍿','🥨', '🍦','🧇','🥐','🍮','🍯','🥧','🍡','🍧','🍨','🥮'],
@@ -1608,7 +1587,8 @@ const STICKERS = [ // 20 per island: levels 1–10, then the gold levels 11–20
   ['🧺','🍓','🍉','🍍','🥭','🍇','🍒','🥥','🍌','🍑', '🥝','🍋','🍐','🥑','🍈','🍏','🫐','🍅','🥕','🌽'],
   ['👻','🎃','🦇','🌜','🔦','🕯️','🌌','🌚','💫','🌑', '🧙','🧚','🕸️','🕷️','🌫️','🎑','🌝','🌛','🔮','🧞'],
   ['💧','🧪','🌊','⛲','🧃','🥤','🍹','🚿','🛁','☔', '🐋','🫧','🧊','⛵','🏄','🚤','🐚','🦦','🌧️','🛟'],
-  ['🐈','🐕','🐿️','🐓','🦘','🐢','🦕','🐇','🐎','🦔', '🐩','🦮','🐁','🐹','🐑','🐐','🦌','🦝','🦡','🦨']
+  ['🐈','🐕','🐿️','🐓','🦘','🐢','🦕','🐇','🐎','🦔', '🐩','🦮','🐁','🐹','🐑','🐐','🦌','🦝','🦡','🦨'],
+  ['🌈','🎨','🦄','🍭','🎀','🧩','🎯','🎠','🎡','🎆', '🪅','🎪','🎭','🪀','🧸','🪄','🎐','🏮','🎏','🪩'] // Pattern Master (retired)
 ];
 
 /* =====================================================================
@@ -1635,12 +1615,13 @@ const Store = {
   playStars(id){ return this.starsOf(id).slice(FIRST); },
   unlocked(id,l){ return l>=FIRST && (l===FIRST || this.data.settings.unlockAll || this.starsOf(id)[l-1]>0); },
   complete(id){ return this.tierDone(id,0); },
-  total(){ return MODULES.reduce((t,m)=>t+this.playStars(m.id).reduce((a,b)=>a+b,0),0); },
-  stickerCount(){ return MODULES.reduce((t,m)=>t+this.playStars(m.id).filter(s=>s>0).length,0); }
+  shown(){ return ALL.filter(m=>!RETIRED.includes(m)||this.starsOf(m.id).some(s=>s>0)); },
+  total(){ return this.shown().reduce((t,m)=>t+this.playStars(m.id).reduce((a,b)=>a+b,0),0); },
+  stickerCount(){ return this.shown().reduce((t,m)=>t+this.playStars(m.id).filter(s=>s>0).length,0); }
 };
 
 /* TEST EXPORT (headless checks) – stop here when testing */
-if(TEST){ W.BI={MODULES,STICKERS,LEVELS,TIER,FIRST,PLAY,Store,mzPath,mzDist,genMaze,PAIRS,MZ_THEMES,wsSolve,wsPour,wsCanPour,wsSolved,wbPartition,wbKey,WB_LV,WB_SHAPES,MZ,WS_LV,SH_LV,MEM_LV,emKey,art}; return; }
+if(TEST){ W.BI={MODULES,RETIRED,ALL,STICKERS,genShoot,LEVELS,TIER,FIRST,PLAY,Store,mzPath,mzDist,genMaze,PAIRS,MZ_THEMES,wsSolve,wsPour,wsCanPour,wsSolved,wbPartition,wbKey,WB_LV,WB_SHAPES,MZ,WS_LV,SH_LV,MEM_LV,emKey,art}; return; }
 
 /* =====================================================================
    VOICE (speechSynthesis)
@@ -1707,6 +1688,7 @@ const Sound = {
   _pop(){ this.tone(520,0,.14,{vol:.22,to:1040}); this.tone(1040,.05,.12,{vol:.08}); },
   _flip(){ this.tone(900,0,.07,{type:'triangle',vol:.08,to:1300}); },
   _step(){ this.tone(420+Math.random()*90,0,.08,{type:'triangle',vol:.1}); },
+  _shoot(){ this.tone(260,0,.2,{type:'triangle',vol:.28,to:70}); this.tone(700,0,.1,{vol:.08,to:240}); },
   _bump(){ this.tone(170,0,.14,{vol:.14,to:130}); },
   _chime(){ [523.25,659.25,783.99,1046.5].forEach((f,i)=>{ this.tone(f,i*.08,.55,{vol:.16}); this.tone(f*2,i*.08,.3,{vol:.04}); }); },
   _soft(){ this.tone(330,0,.22,{vol:.14,to:262}); this.tone(262,.16,.3,{vol:.1,to:220}); },
@@ -1894,6 +1876,48 @@ RENDER.choice = (r,area,api)=>{
     if(Game.busy) return;
     if(r.options[i].key===r.answer){ b.classList.add('good'); b.classList.remove('glow'); api.ok(b,r.after); }
     else api.no(b,()=>right.classList.add('glow'));
+  }));
+};
+
+/* -- balloon shooter: tap a balloon, the cannon turns and fires at it -- */
+const SH_COLS=['#ef4444','#3b82f6','#22c55e','#a855f7','#f97316','#ec4899','#0d9488'];
+RENDER.shoot = (r,area,api)=>{
+  const n=r.targets.length, cols=shuffle(SH_COLS), jit=r.targets.map(()=>[Math.random(),Math.random()]);
+  area.innerHTML=`<div class="sh">${r.show?`<div class="show sh-show">${r.show}</div>`:''}
+    <div class="sh-sky">${r.targets.map((t,i)=>`<div class="sh-w" style="--bc:${cols[i%cols.length]};--d:-${(Math.random()*4).toFixed(2)}s"><button class="sh-b" data-i="${i}" aria-label="${t.key}"><span class="sh-l">${t.view}</span></button></div>`).join('')}</div>
+    <svg class="sh-can" viewBox="0 0 120 80" aria-hidden="true"><g class="sh-brl"><rect x="46" y="2" width="28" height="56" rx="7" fill="#475569"/><rect x="42" y="0" width="36" height="11" rx="5" fill="#334155"/><rect x="46" y="32" width="28" height="7" fill="#fbbf24"/></g>
+      <path d="M24 80 Q28 46 60 46 Q92 46 96 80Z" fill="#b45309"/><circle cx="60" cy="58" r="10" fill="#fbbf24" stroke="#92400e" stroke-width="3"/></svg></div>`;
+  const box=area.querySelector('.sh'), sky=area.querySelector('.sh-sky'), can=area.querySelector('.sh-can'), brl=area.querySelector('.sh-brl');
+  const wraps=[...area.querySelectorAll('.sh-w')], btns=wraps.map(w=>w.firstElementChild), qs=[...area.querySelectorAll('.tile.q')];
+  const later1=k=>qs.forEach((q,j)=>{ if(j>k) q.classList.add('wait'); else q.classList.remove('wait'); });
+  later1(0);
+  // biggest balloons that fit on a grid without touching (a balloon with its string is 1.25 times as tall as wide)
+  const fit=()=>{ const W2=sky.clientWidth, H2=sky.clientHeight, gx=14, gy=18; let c=1, b=0;
+    for(let k=1;k<=n;k++){ const rows=Math.ceil(n/k), s=Math.min(W2/k-gx,(H2/rows-gy)/1.25,150); if(s>b){ b=s; c=k; } }
+    b=Math.max(56,Math.floor(b)); sky.style.setProperty('--b',b+'px');
+    const rows=Math.ceil(n/c), ch=H2/rows;
+    wraps.forEach((w,i)=>{ const row=Math.floor(i/c), inRow=Math.min(c,n-row*c), cw=W2/inRow, fx=Math.min(Math.max(0,cw-b-gx),b*.7), fy=Math.min(Math.max(0,ch-b*1.25-gy),b*.5);
+      w.style.left=((i%c)*cw+(cw-b)/2+(jit[i][0]-.5)*fx)+'px'; w.style.top=(row*ch+(ch-b*1.25)/2+(jit[i][1]-.5)*fy)+'px'; }); };
+  fit(); addEventListener('resize',fit); api.onClean(()=>removeEventListener('resize',fit));
+  let gi=0, flying=false;
+  const hint=()=>{ const k=r.targets.findIndex(t=>t.key===r.goals[gi]); btns[k].classList.add('glow'); };
+  const move=(el,x0,y0,x1,y1,ms,fade)=>{ if(el.animate) el.animate([{transform:`translate(${x0}px,${y0}px)`,opacity:1},{transform:`translate(${x1}px,${y1}px)`,opacity:fade?0:1}],{duration:ms,fill:'forwards',easing:fade?'ease-in':'linear'}); else el.style.transform=`translate(${x1}px,${y1}px)`; };
+  const land=(i,ball,x,y)=>{
+    flying=false; const b=btns[i], w=wraps[i], t=r.targets[i];
+    if(t.key!==r.goals[gi]){ w.classList.remove('aim'); move(ball,x,y,x+(Math.random()<.5?-60:60),y+130,420,true); setTimeout(()=>ball.remove(),430); api.no(b,hint); return; }
+    ball.remove(); btns.forEach(e=>e.classList.remove('glow')); b.disabled=true; b.classList.add('popped'); Sound.play('pop');
+    if(qs[gi]){ qs[gi].classList.remove('q'); qs[gi].innerHTML=t.view; anim(qs[gi],'bounce'); }
+    gi++; later1(gi);
+    if(gi===r.goals.length) api.ok(w,r.after); else api.part(w,t.key.toUpperCase());
+  };
+  btns.forEach((b,i)=>b.addEventListener('click',()=>{
+    if(Game.busy||flying||b.disabled) return;
+    flying=true; wraps[i].classList.add('aim');
+    const o=box.getBoundingClientRect(), c=can.getBoundingClientRect(), g=b.getBoundingClientRect(), k=c.width/120;
+    const px=c.left+60*k-o.left, py=c.top+58*k-o.top, tx=g.left+g.width/2-o.left, ty=g.top+g.height/2-o.top;
+    const a=Math.atan2(tx-px,py-ty), len=58*k; brl.style.transform=`rotate(${a}rad)`;
+    const ball=document.createElement('i'); ball.className='sh-ball'; ball.style.opacity=0; box.appendChild(ball);
+    later(()=>{ ball.style.opacity=1; Sound.play('shoot'); move(ball,px+Math.sin(a)*len,py-Math.cos(a)*len,tx,ty,300); later(()=>land(i,ball,tx,ty),300); },130);
   }));
 };
 
@@ -2407,7 +2431,7 @@ function celebrate(mi,lvl,stars,tier){
 /* ---- certificate ---- */
 let certReturn='map';
 function showCert(mi,ret,tier){
-  certReturn=ret||'map'; Game.mi=mi; tier=tier>0?1:0; const m=MODULES[mi], d=Store.data, gold=tier===1; show('cert');
+  certReturn=ret||'map'; Game.mi=mi; tier=tier>0?1:0; const m=ALL[mi], d=Store.data, gold=tier===1; show('cert');
   const st=Store.tierStars(m.id,tier).reduce((a,b)=>a+b,0), ck=Store.certKey(m.id,tier);
   const when=d.certs[ck]?new Date(d.certs[ck]):new Date();
   const box=$('#cert-box'); box.classList.toggle('gold',gold);
@@ -2424,8 +2448,8 @@ function showCert(mi,ret,tier){
 
 /* ---- sticker book ---- */
 function stickers(){
-  show('stickers'); const n=Store.stickerCount(); $('#sb-count').textContent=`${n}/${MODULES.length*PLAY}`;
-  $('#sb-body').innerHTML=MODULES.map((m,i)=>{ const st=Store.starsOf(m.id);
+  show('stickers'); const n=Store.stickerCount(); $('#sb-count').textContent=`${n}/${Store.shown().length*PLAY}`;
+  $('#sb-body').innerHTML=Store.shown().map(m=>{ const i=ALL.indexOf(m), st=Store.starsOf(m.id);
     const cb=t=>Store.tierDone(m.id,t)?`<button class="btn small purple" data-cert="${i}" data-tier="${t}">${t?'🥇 Gold':'📜 Certificate'}</button>`:'';
     return `<div class="sb-mod"><div class="sb-head">${art(m.icon)}<span style="flex:1">${m.name}</span>${cb(0)}${cb(1)}</div>
       <div class="sb-grid">${STICKERS[i].slice(FIRST).map((e,k)=>`<button class="stk ${st[FIRST+k]?'':'locked'}" aria-label="sticker">${art(e)}</button>`).join('')}</div></div>`; }).join('');
@@ -2439,7 +2463,7 @@ let resetArm=0;
 function parent(){
   show('parent'); const d=Store.data, s=d.settings;
   const mins=Math.floor((d.today===new Date().toDateString()?d.todaySec:0)/60);
-  const rows=MODULES.map(m=>{ const st=Store.playStars(m.id), lv=st.filter(x=>x>0).length, sum=st.reduce((a,b)=>a+b,0);
+  const rows=Store.shown().map(m=>{ const st=Store.playStars(m.id), lv=st.filter(x=>x>0).length, sum=st.reduce((a,b)=>a+b,0);
     return `<tr><td>${m.icon} ${m.name}${Store.tierDone(m.id,1)?' 🥇':''}</td><td><div class="bar-mini"><i style="width:${lv*100/PLAY}%"></i></div></td><td>${lv}/${PLAY}</td><td>⭐ ${sum}/${PLAY*3}</td></tr>`; }).join('');
   const tog=(k,lbl)=>`<div class="pc-row"><span>${lbl}</span><button class="tog ${s[k]?'on':''}" data-k="${k}">${s[k]?'ON':'OFF'}</button></div>`;
   $('#pc-body').innerHTML=`
@@ -2448,8 +2472,8 @@ function parent(){
      <div class="pc-row"><span>Name</span><input class="pc-in" id="pc-name" maxlength="16" value="${esc(d.name)}"></div>
      <div class="pc-row"><span>Say it like <small>(voice only)</small></span><span class="pc-say"><input class="pc-in" id="pc-say" maxlength="30" placeholder="e.g. Aa-ruhn" value="${esc(d.sayName||'')}"><button class="nav" id="pc-say-test" aria-label="Test how the name sounds">🔊</button></span></div>
      <div class="pc-row"><span>Buddy</span><div class="pc-av">${AVATARS.map(([e])=>`<button class="${e===d.avatar?'on':''}" data-av="${e}">${pic(e)}</button>`).join('')}</div></div></div>
-   <div class="pc-card"><h3>📊 Progress</h3><div class="pc-row"><span>Total stars</span><b>⭐ ${Store.total()} / ${MODULES.length*PLAY*3}</b></div>
-     <div class="pc-row"><span>Stickers</span><b>${Store.stickerCount()} / ${MODULES.length*PLAY}</b></div><div class="pc-row"><span>Played today</span><b>${mins} min</b></div>
+   <div class="pc-card"><h3>📊 Progress</h3><div class="pc-row"><span>Total stars</span><b>⭐ ${Store.total()} / ${Store.shown().length*PLAY*3}</b></div>
+     <div class="pc-row"><span>Stickers</span><b>${Store.stickerCount()} / ${Store.shown().length*PLAY}</b></div><div class="pc-row"><span>Played today</span><b>${mins} min</b></div>
      <table class="pc-table">${rows}</table></div>
    <div class="pc-card"><h3>⚙️ Settings</h3>${tog('sound','🔔 Sound effects')}${tog('voice','🗣️ Voice instructions')}
      <div class="pc-row"><span>⏰ Break reminder</span><select class="pc-sel" id="pc-break">${[0,10,15,20,30,45].map(v=>`<option value="${v}" ${+s.breakMin===v?'selected':''}>${v?v+' minutes':'Off'}</option>`).join('')}</select></div>

@@ -1,6 +1,6 @@
 # 🏝️ Brain Island
 
-Learning games for children aged 7–8 (Class 1–2): 12 islands, each with the 🥇 Gold levels 11–20. Examples: adding and taking away within 20, skip counting, rupee coins, tens and ones, telling the time, rhymes, opposites, 3D shapes, fractions, road-and-bridge mazes where you drag an animal to its treat, and 9-colour water sort.
+Learning games for children aged 7–8 (Class 1–2): 12 islands, each with the 🥇 Gold levels 11–20. Examples: shooting balloons with the right letters and numbers (what comes after A, what comes before B), adding and taking away within 20, rupee coins, tens and ones, telling the time, rhymes, opposites, 3D shapes, fractions, road-and-bridge mazes where you drag an animal to its treat, and 9-colour water sort.
 
 The easier levels 1–10 are no longer playable, so every island starts at level 11. Their code is still in the file because some gold levels reuse it. To bring them back, set `FIRST = 0` in `brain-island.html`.
 
