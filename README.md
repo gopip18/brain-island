@@ -4,7 +4,7 @@ Learning games for children aged 7–8 (Class 1–2): 12 islands, each with the 
 
 The easier levels 1–10 are no longer playable, so every island starts at level 11. Their code is still in the file because some gold levels reuse it. To bring them back, set `FIRST = 0` in `brain-island.html`.
 
-**Mystery Runner** is a 3D game: remember a magic picture, run around a misty farm and its buildings to find the 5 lost things, solve two puzzles, work out where the key is, and open the big door with a code you had to remember. Level 11 (Farm) is ready; the other worlds show a lock until they are built.
+**Mystery Runner** is a 3D game: remember a magic picture, run around a misty world and its buildings to find the 5 lost things, pop the right balloons with a bubble blaster, solve a lights or scale puzzle, work out where the key is, and open the big door with a code you had to remember. Levels 11–20 are ready, each in its own world: Farm, Jungle, Desert, Flower Garden, Snowy Mountain, Mushroom Forest, Savanna, Bamboo Forest, Crystal Cave and Volcano. Levels 21–50 are not built yet.
 
 Each finished level earns stars and a sticker. Finishing levels 11–20 of an island earns a Gold certificate. A grown-up can change settings in the Parent Corner: hold the 🔒 for 3 seconds.
 
