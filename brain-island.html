@@ -371,7 +371,7 @@ svg .sglow,.sglow{animation:sglow 1s ease-in-out infinite}
 .mr-strip{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 142px);transform:translateX(-50%);display:none;gap:8px;align-items:center;background:rgba(255,255,255,.93);border-radius:22px;padding:7px 14px;pointer-events:none}.aim .mr-strip{display:flex}.aim .mr-hud,.aim .mr-side,.aim .mr-coins{display:none}
 .mr-strip .p{font-size:clamp(38px,7.5vmin,56px);line-height:1}.mr-strip .dot{width:38px;height:38px;border-radius:50%;box-shadow:inset -4px -5px 0 rgba(0,0,0,.15)}.mr-strip i{min-width:clamp(34px,6.5vmin,48px);height:clamp(34px,6.5vmin,48px);border-radius:12px;border:3px dashed #94a3b8;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:900;font-size:clamp(20px,4.2vmin,30px);color:#64748b}.mr-strip i.now{border-color:#f59e0b;color:#b45309;background:#fef9c3}.mr-strip i.got{border:3px solid #22c55e;background:#22c55e;color:#fff}
 .mr-pad.four{grid-template-columns:repeat(2,auto)}.lv-w{position:absolute;right:-8px;top:-10px;font-size:24px;line-height:1;pointer-events:none}
-.mr-tip{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 16px);transform:translateX(-50%);background:rgba(30,41,59,.75);color:#fff;font-weight:800;font-size:18px;border-radius:20px;padding:6px 16px;white-space:nowrap;pointer-events:none;transition:opacity .4s}.mr-tip.bye{opacity:0}
+.mr-tip{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 16px);transform:translateX(-50%);background:rgba(30,41,59,.75);color:#fff;font-weight:800;font-size:18px;border-radius:20px;padding:6px 16px;white-space:nowrap;pointer-events:none;transition:opacity .4s}.mr-tip.bye{opacity:0}.mr-jump:not([hidden])~.mr-tip{bottom:calc(env(safe-area-inset-bottom) + clamp(16px,5vmin,44px) + clamp(84px,17vmin,118px) + 14px)}
 .mr-card{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:84px 10px 10px;background:rgba(15,23,42,.3);z-index:4;transition:opacity .35s,transform .35s}.mr-card.bye{opacity:0;transform:scale(.6)}
 .mr-box{background:linear-gradient(#fffdf5,#fef3c7);border:6px solid #f59e0b;border-radius:32px;padding:14px clamp(12px,3vmin,28px) 20px;text-align:center;max-width:min(100%,640px);max-height:100%;overflow:auto;box-shadow:0 14px 40px rgba(0,0,0,.35);animation:pop .4s ease both}
 .mr-box h3{margin:0 0 6px;font-size:clamp(20px,4vmin,30px);line-height:1.15}.mr-box p{margin:6px 0 12px;font-size:clamp(18px,3.2vmin,25px);font-weight:700;line-height:1.25}
@@ -384,7 +384,12 @@ svg .sglow,.sglow{animation:sglow 1s ease-in-out infinite}
 .mr-clues span{position:relative;font-size:clamp(34px,7vmin,48px);line-height:1}.mr-clues span.not::after{content:'';position:absolute;left:-8%;right:-8%;top:45%;height:6px;border-radius:3px;background:#dc2626;transform:rotate(-40deg)}.mr-clues span.yes{filter:drop-shadow(0 0 5px #4ade80)}
 .friends{background:linear-gradient(#bbf7d0,#4ade80);border-radius:28px;padding:10px 16px;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;font-size:22px}.friends span{width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.55);display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:900;color:#15803d}.friends span.on{background:#fff;font-size:46px;box-shadow:0 4px 0 rgba(0,0,0,.12)}
 .lv-sec.w-wild{background:linear-gradient(#a7f3d0,#fde68a);box-shadow:0 0 0 3px #10b981}
-@media (max-height:520px) and (orientation:landscape){.mr-strip{top:66px}.mr-pad.four{grid-template-columns:repeat(4,auto)!important}.mr-hud,.mr-side{top:84px}.mr-hud{gap:4px}.mr-things{flex-direction:row}#scr-game[data-w=run] .prompt{position:absolute;top:12px;left:50%;transform:translateX(-50%);max-width:calc(100% - 330px)}.mr-card{padding:8px 90px}.mr-pad:not(.three){grid-template-columns:repeat(6,auto)}}
+.lv-sec.w-town{background:linear-gradient(#fed7aa,#fbcfe8);box-shadow:0 0 0 3px #f97316}.lv-sec.w-story{background:linear-gradient(#e9d5ff,#a5f3fc);box-shadow:0 0 0 3px #a855f7}.lv-sec.w-stars{background:linear-gradient(#1e1b4b,#6d28d9);box-shadow:0 0 0 3px #facc15}.lv-sec.w-stars .lv-h{color:#fff}
+.mr-jump{position:absolute;right:calc(clamp(16px,5vmin,44px) + clamp(92px,19vmin,132px) + 18px);bottom:calc(env(safe-area-inset-bottom) + clamp(16px,5vmin,44px));width:clamp(84px,17vmin,118px);height:clamp(84px,17vmin,118px);border-radius:50%;font-size:clamp(40px,8.5vmin,60px);background:linear-gradient(#86efac,#16a34a);box-shadow:0 7px 0 #166534,0 0 0 6px rgba(255,255,255,.8);display:flex;align-items:center;justify-content:center;touch-action:none}.mr-jump[hidden],.aim .mr-jump{display:none}.mr-jump:active{transform:translateY(4px)}
+.mr-homes{display:grid;gap:8px}.mr-homes div{display:flex;align-items:center;justify-content:center;gap:8px;background:#fff;border-radius:20px;padding:6px 14px;font-size:clamp(40px,8.5vmin,66px);line-height:1}.mr-homes b{font-size:.55em}.mr-homes span{display:flex;flex-direction:column;align-items:center}.mr-homes small{font-size:clamp(14px,2.6vmin,19px);font-weight:800;margin-top:3px}
+.mr-people{display:grid;grid-template-columns:repeat(3,auto);justify-content:center;gap:10px}.mr-people button{position:relative;background:#fff;border-radius:18px;padding:4px;box-shadow:0 4px 0 rgba(0,0,0,.14);display:flex;flex-direction:column;align-items:center;font-size:clamp(15px,2.7vmin,20px);font-weight:800}.mr-people img{width:clamp(74px,16vmin,124px);height:clamp(74px,16vmin,124px);border-radius:14px;display:block}.mr-people .out{opacity:.45}.mr-people .out::after{content:'✖';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(60px,13vmin,100px);color:#dc2626;line-height:1}
+.mr-clues u{width:26px;height:26px;border-radius:50%;flex:none;box-shadow:0 0 0 2px #fff,0 0 0 4px #cbd5e1}.mr-pad button.used{opacity:.35}.mr-big.sm{font-size:clamp(52px,13vmin,96px)}.mr-found.big{font-size:clamp(60px,15vmin,110px)}.mr-found b{color:#d97706}.mr-hud .mr-things i.out{box-shadow:0 0 0 3px #38bdf8,0 3px 0 rgba(0,0,0,.14)}.mr-hud .mr-things i.home{background:#bbf7d0;box-shadow:0 0 0 3px #22c55e,0 3px 0 rgba(0,0,0,.14)}
+@media (max-height:520px) and (orientation:landscape){.mr-strip{top:66px}.mr-pad.four{grid-template-columns:repeat(4,auto)!important}.mr-hud,.mr-side{top:84px}.mr-hud{gap:4px}.mr-things{flex-direction:row}#scr-game[data-w=run] .prompt{position:absolute;top:12px;left:50%;transform:translateX(-50%);max-width:calc(100% - 330px)}.mr-card{padding:8px 90px}.mr-pad:not(.three){grid-template-columns:repeat(6,auto)}.mr-people{grid-template-columns:repeat(6,auto)}.mr-people img{width:78px;height:78px}.mr-box{max-width:100%;padding:8px 16px 12px}.mr-card .mr-clues{margin:4px 0}.mr-box p{margin:3px 0 8px}.mr-homes{grid-template-columns:repeat(2,auto)}}
 
 /* water sort */
 .ws{display:flex;flex-direction:column;align-items:center;gap:18px;width:100%}
@@ -645,6 +650,8 @@ svg .sglow,.sglow{animation:sglow 1s ease-in-out infinite}
 <!-- Mystery Runner: the 3D library (Three.js, MIT licence) and the game -->
 <script src="brain-island-3d.js"></script>
 <script src="mystery-runner.js"></script>
+<script src="mystery-worlds.js"></script>
+<script src="mystery-missions.js"></script>
 <script>
 (function(){
 'use strict';
@@ -1696,7 +1703,7 @@ const MRUN = W.MysteryRunner; if(MRUN) MRUN.words=CVC; // mystery-runner.js
 const MODULES = [
   {id:'shoot2',name:'Balloon Shooter',icon:'🎯',color:'#f43f5e',intro:'Shoot the right answer! Words, numbers and sums!',gen:genShoot,rounds:shRounds,levels:50,worlds:SH_WORLDS,guns:true},
   {id:'memory',name:'Memory Match',icon:'🃏',color:'#8b5cf6',intro:'Flip the cards and find the pairs!',gen:genMemory,rounds:l=>MEM_LV[l].r},
-  {id:'run',name:'Mystery Runner',icon:'🗝️',color:'#0ea5e9',intro:'Explore a mystery world! Remember, find, and open the big door!',gen:l=>MRUN.makePlan(l),rounds:()=>1,levels:20,worlds:MRUN?MRUN.GROUPS:[{id:'wild',nm:'Wild Lands',icon:'🌴'}],ready:l=>!!MRUN&&MRUN.ready(l),friends:true},
+  {id:'run',name:'Mystery Runner',icon:'🗝️',color:'#0ea5e9',intro:'Explore a mystery world! Remember, find, and open the big door!',gen:l=>MRUN.makePlan(l),rounds:()=>1,levels:50,worlds:MRUN?MRUN.GROUPS:[{id:'wild',nm:'Wild Lands',icon:'🌴'}],ready:l=>!!MRUN&&MRUN.ready(l),friends:true},
   {id:'count',name:'Count & Compare',icon:'🔢',color:'#f59e0b',intro:"Let's count together!",gen:genCount},
   {id:'shape',name:'Shape & Colour',icon:'🔺',color:'#10b981',intro:'Find shapes and colours, and build pictures!',gen:genShape,rounds:l=>[5,5,5,5,5,5,5,5,4,3, 5,5,5,5,5,5,3,3,3,4][l]},
   {id:'maze',name:'Little Maze',icon:'🧭',color:'#65a30d',intro:'Drag the animal to its treat!',gen:genMaze,rounds:l=>l<3?3:l<16?2:1},
@@ -1710,12 +1717,13 @@ const MODULES = [
 /* islands that are no longer played: earned stars, stickers and certificates stay in the sticker book */
 const RETIRED = [{id:'pattern',name:'Pattern Master',icon:'🔴',color:'#f43f5e'}, {id:'shoot',name:'Balloon Shooter 1',icon:'🎈',color:'#f43f5e'}, {id:'odd',name:'Odd One Out',icon:'🔍',color:'#0ea5e9'}];
 const ALL = MODULES.concat(RETIRED);
-const STICKERS = [ // same order as ALL, one per level (20, or 50 for Balloon Shooter)
+const STICKERS = [ // same order as ALL, one per level (20, or 50 for Balloon Shooter and Mystery Runner)
   ['🌲','🌰','🧳','🛒','🏠','🏫','🧱','🐖','🐄','🐜', '🌅','🌦️','☀️','🐦','🌸','🌵','🍁','☂️','🐶','🐱',
    '🐟','🦀','🦑','🦆','🚢','🏖️','🐪','🐭','🐰','🐻', '⛄','⛈️','🌃','🪲','🦗','🦍','🐺','🚑','🚂','🏏',
    '🍔','🍕','🍟','🧢','🕶️','🎒','🔔','🪔','🚲','🚗'],
   ['🃏','🐙','🦉','🐬','🐝','🐞','🦩','🦚','🐠','🐳', '🦈','🦭','🐡','🦜','🦢','🐊','🦎','🐍','🦂','🦞'],
-  ['🗝️','🚜','🐑','🥚','🥛','🧀','🧃','🍞','🎡','🧅', '🏡','🌴','🐪','💐','⛰️','🍂','🦒','🎋','💎','🌋'],
+  ['🗝️','🚜','🐑','🥚','🥛','🧀','🧃','🍞','🎡','🧅', '🏡','🌴','🐪','💐','⛰️','🍂','🦒','🎋','💎','🌋',
+   '🏖️','🚂','🏫','🎪','🚢','🛒','✈️','🧸','🦜','🏰', '⛄','🍭','🧚','🧙','🌱','🐫','🧊','⏰','🔥','☁️', '🌙','⚙️','🐠','🦖','🌈','🛰️','🪐','🌃','🛸','🌟'],
   ['🎲','🍩','🍪','🧁','🍰','🎂','🍫','🍬','🍿','🥨', '🍦','🧇','🥐','🍮','🍯','🥧','🍡','🍧','🍨','🥮'],
   ['🔷','⭐','💎','🔶','🌟','🪐','🛸','🎈','🏀','🎾', '🔺','🔵','🟢','🟪','🟧','🟨','🔻','💠','🌀','🎴'],
   ['🗺️','🏕️','🏔️','🌋','🏝️','🚩','🏰','👑','🧭','🗝️', '🏞️','🗻','🏜️','🛶','⛺','🌄','🪵','🧗','🛤️','🌉'],

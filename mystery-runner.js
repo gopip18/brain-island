@@ -14,7 +14,8 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
    ===================================================================== */
 const GROUPS = [{ id: 'wild', nm: 'Wild Lands', icon: '🌴' }];
 /* names used in "Where are we?"; the worlds with a layout below can be played */
-const PLACES = [['farm', 'Farm', '🚜'], ['jungle', 'Jungle', '🌴'], ['desert', 'Desert', '🐪'], ['garden', 'Flower Garden', '🌻'], ['mountain', 'Snowy Mountain', '🏔️'], ['mushroom', 'Mushroom Forest', '🍄'], ['savanna', 'Savanna', '🦁'], ['bamboo', 'Bamboo Forest', '🎋'],
+const PLACES = [ /* only for the last question of levels 11-20; the later worlds carry their own name */
+  ['farm', 'Farm', '🚜'], ['jungle', 'Jungle', '🌴'], ['desert', 'Desert', '🐪'], ['garden', 'Flower Garden', '🌻'], ['mountain', 'Snowy Mountain', '🏔️'], ['mushroom', 'Mushroom Forest', '🍄'], ['savanna', 'Savanna', '🦁'], ['bamboo', 'Bamboo Forest', '🎋'],
   ['cave', 'Crystal Cave', '💎'], ['volcano', 'Volcano', '🌋'], ['beach', 'Beach', '🏖️'], ['snow', 'Snow Land', '⛄'], ['school', 'School', '🏫'], ['railway', 'Railway', '🚂'], ['castle', 'Castle', '🏰'], ['space', 'Space', '🚀'], ['harbour', 'Harbour', '🚢'], ['funfair', 'Funfair', '🎡']];
 const SYMS = [['🔴', 'red circle'], ['⭐', 'star'], ['🌙', 'moon'], ['💙', 'blue heart'], ['🌸', 'pink flower'], ['⚡', 'lightning']];
 const TILES = [{ c: '#ef4444', nm: 'red', f: 392 }, { c: '#3b82f6', nm: 'blue', f: 494 }, { c: '#facc15', nm: 'yellow', f: 587 }, { c: '#22c55e', nm: 'green', f: 740 }];
@@ -88,7 +89,7 @@ const PLANS = [
 ];
 /* a world is a plan (sometimes mirrored) dressed up with its own colours, buildings and things */
 function world(w) {
-  const P = PLANS[w.plan], m = w.flip ? -1 : 1, at = p => [p[0] * m, p[1]], bl = (id, p, o) => Object.assign({ id, kind: 'style', x: p[0] * m, z: p[1], w: 10, d: 8, h: 3.1 }, w.build, o), b1 = at(P.b1), b2 = at(P.b2), pz = at(P.puzzle), sh = at(P.shoot);
+  const P = PLANS[w.plan], m = w.flip ? -1 : 1, at = p => [p[0] * m, p[1]], bl = (id, p, o) => Object.assign({ id, kind: 'style', x: p[0] * m, z: p[1], w: 10, d: 8, h: 3.1 }, w.mission ? { side: 2.4 } : null, w.build, o), b1 = at(P.b1), b2 = at(P.b2), pz = at(P.puzzle), sh = at(P.shoot);
   const inB1 = (dx, dz) => [b1[0] + dx * m, b1[1] + dz], pot = k => (w.hide && w.hide[k]) || k;
   const o = Object.assign({ X: 21, Z: 18.5, start: [0, 14.5], sun: '#fff1d0', fence: '#ffffff', path: '#e2c08d', groundT: 'grass' }, w, {
     buildings: [bl('main', P.main, { w: 11, h: 4.2, door: 4, locked: true, style: w.style, mainWall: w.mainWall }), bl('b1', P.b1, { door: 1.9, doorX: 2.4 * m, style: w.small || w.style, part: { x: -.4 * m, gap: [.4, 2.6] } }), bl('b2', P.b2, { door: 2.6, doorX: 0, style: w.small || w.style })],
@@ -96,7 +97,8 @@ function world(w) {
     props: P.sites.map((p, i) => ({ k: w.sites[i], site: 1, x: p[0] * m, z: p[1], r: SITE[w.sites[i]].r })).concat(P.deco.map((p, i) => ({ k: w.deco[i % w.deco.length], tree: 1, x: p[0] * m, z: p[1], r: .5 }))),
     keys: P.sites.map((p, i) => { const s = SITE[w.sites[i]]; return { id: w.sites[i], nm: s.nm, icon: s.icon, yes: s.yes, x: p[0] * m, z: p[1] + s.r + 1 }; }), paths: P.paths.map(l => l.map(at)), coins: P.coins.map(at),
     spots: P.spots.map((s, i) => ({ id: 'o' + i, k: pot(s[0]), x: s[1] * m, z: s[2] })).concat([['cupboard', -.9, -3.3, 1], ['chest', -3.9, .9, 1], ['barrel', 4.2, 2.7, 1]].map((s, i) => { const p = inB1(s[1], s[2]); return { id: 'i' + i, k: pot(s[0]), x: p[0], z: p[1], in: 'b1' }; }), [{ id: 'i3', k: 'crate', x: b2[0] - 3.7, z: b2[1] - 2.8, in: 'b2' }, { id: 'i4', k: 'chest', x: b2[0] + 3.7, z: b2[1] - 2.8, in: 'b2' }]),
-    puzzles: [{ k: 'shoot', x: sh[0], z: sh[1], podium: [sh[0] + 3.1 * m, sh[1]] }, w.pz === 'scale' ? { k: 'scale', x: pz[0], z: pz[1] - .9, podium: [pz[0] + 3.3, pz[1] - .9], sacks: [[-2.4, 1.7], [-.8, 1.7], [.8, 1.7], [2.4, 1.7]].map(s => [pz[0] + s[0], pz[1] + s[1]]) } : { k: 'tiles', x: pz[0], z: pz[1], podium: [pz[0], pz[1] - 4.5] }]
+    river: P.river && { z: P.river.z, d: P.river.d, gaps: P.river.gaps.map(g => [g[0] * m, g[1]]) },
+    puzzles: w.mission ? [{ k: 'shoot', x: sh[0], z: sh[1], podium: [sh[0] + 3.1 * m, sh[1]] }] : [{ k: 'shoot', x: sh[0], z: sh[1], podium: [sh[0] + 3.1 * m, sh[1]] }, w.pz === 'scale' ? { k: 'scale', x: pz[0], z: pz[1] - .9, podium: [pz[0] + 3.3, pz[1] - .9], sacks: [[-2.4, 1.7], [-.8, 1.7], [.8, 1.7], [2.4, 1.7]].map(s => [pz[0] + s[0], pz[1] + s[1]]) } : { k: 'tiles', x: pz[0], z: pz[1], podium: [pz[0], pz[1] - 4.5] }]
   });
   return o;
 }
@@ -171,7 +173,8 @@ function shootPlan(kind, words) {
 const WORDS = [['🐱', 'cat'], ['🐶', 'dog'], ['☀️', 'sun'], ['🐷', 'pig'], ['🚌', 'bus'], ['🎩', 'hat'], ['🦊', 'fox'], ['🐝', 'bee']];
 const NOTSAME = { mountain: ['snow'], jungle: ['bamboo'], bamboo: ['jungle'], garden: ['farm', 'mushroom'], farm: ['garden'], mushroom: ['garden', 'jungle', 'bamboo'], cave: ['volcano', 'castle'], volcano: ['cave', 'mountain'], desert: ['savanna', 'beach'], savanna: ['desert', 'jungle'] }; // too alike to be a fair wrong answer
 function makePlan(l) {
-  const L = layoutOf(l), H = ease(l), th = sample(L.things, 5), things = th.map(t => ({ e: t[0], nm: t[1] })), decoys = sample(th, H.decoys).map(t => ({ e: t[2], nm: t[3], like: t[1] }));
+  const L = layoutOf(l); if (L.mission) return MR.planMission(l, L);
+  const H = ease(l), th = sample(L.things, 5), things = th.map(t => ({ e: t[0], nm: t[1] })), decoys = sample(th, H.decoys).map(t => ({ e: t[2], nm: t[3], like: t[1] }));
   const free = 5 - L.puzzles.length, inside = shuffle(L.spots.filter(s => s.in)), rest = shuffle(L.spots.filter(s => !s.in));
   // one hidden thing is always inside a building and one always outside
   const order = [inside[0], rest[0]].concat(shuffle(inside.slice(1).concat(rest.slice(1)))), hide = {};
@@ -196,6 +199,8 @@ function solids(L) {
   const o = []; L.buildings.forEach(b => o.push(...wallsOf(b)));
   L.furniture.concat(L.props).forEach(p => { if (p.w) o.push({ x: p.x, z: p.z, w: p.w, d: p.d }); else if (p.r) o.push({ x: p.x, z: p.z, r: p.r }); });
   L.spots.forEach(s => o.push({ x: s.x, z: s.z, r: .55 }));
+  if (L.river) { let x = -L.X - 1; L.river.gaps.slice().sort((a, b) => a[0] - b[0]).concat([[L.X + 1, 0]]).forEach(g => { const e = g[0] - g[1] / 2; o.push({ x: (x + e) / 2, z: L.river.z, w: e - x, d: L.river.d }); x = g[0] + g[1] / 2; }); }
+  (L.walls || []).forEach(w => o.push({ x: w.x, z: w.z, w: w.w, d: w.d })); (L.gates || []).forEach((w, i) => o.push({ x: w.x, z: w.z, w: w.w, d: w.d, gate: i }));
   if (L.cow) o.push({ x: L.cow[0], z: L.cow[1], w: 2.6, d: .9 });
   L.puzzles.forEach(p => { o.push({ x: p.podium[0], z: p.podium[1], r: .6 }); if (p.k === 'shoot') o.push({ x: p.x, z: p.z, w: 2.7, d: .6 }, { x: p.x - 1.9, z: p.z, r: .15 }); if (p.k === 'scale') { o.push({ x: p.x, z: p.z, w: 2.6, d: .7 }); p.sacks.forEach(s => o.push({ x: s[0], z: s[1], r: .38, sack: 1 })); } });
   return o;
@@ -237,7 +242,7 @@ function makeGrid(L, sol) {
 }
 const REACH = 1.75; // how close the buddy must be to use something
 
-const MR = W.MysteryRunner = { GROUPS, PLACES, LAYOUTS, SYMS, ease, makePlan, layoutOf, solids, makeGrid, clueSet, REACH, ready: l => !!LAYOUTS[l], iconOf: l => LAYOUTS[l] ? PLACES.find(p => p[0] === LAYOUTS[l].id)[2] : '', has3D() {
+const MR = W.MysteryRunner = { GROUPS, PLACES, LAYOUTS, SYMS, ease, makePlan, layoutOf, solids, makeGrid, clueSet, REACH, ready: l => !!LAYOUTS[l], iconOf: l => LAYOUTS[l] ? LAYOUTS[l].icon || PLACES.find(p => p[0] === LAYOUTS[l].id)[2] : '', has3D() {
   if (!W.BI3D) return false; try { const c = document.createElement('canvas'), g = c.getContext('webgl2'); if (!g) return false; const e = g.getExtension('WEBGL_lose_context'); if (e) e.loseContext(); return true; } catch (e) { return false; } } };
 
 /* =====================================================================
@@ -312,7 +317,7 @@ function makeBuddy(T, kit, look, shirt) {
   if (L.tail === 'tuft' || L.tail === 'long') { k.cyl(.035, .035, .5, L.c, 0, .6, -.42, { rx: -.9 }); k.ball(.08, L.mane || L.stripes || L.c, 0, .76, -.62); }
   if (L.hump) k.ball(.24, L.c, 0, .86, -.2, { s: [1, 1.1, 1] }); if (L.spikes) for (let i = 0; i < 34; i++) { const a = Math.PI + (i * 2.4 % 3.1) - 1.55; k.cone(.05, .26, L.spikes, Math.sin(a) * .29, .38 + i * .0145, Math.cos(a) * .29, { n: 5, rx: -1.1 }); } if (L.spikes2) for (let i = 0; i < 4; i++) k.cone(.08, .2, L.spikes2, 0, .5 + i * .14, -.29, { n: 5, rx: -1 });
   if (L.wings) for (const s of [-1, 1]) for (let i = 0; i < 3; i++) k.ball(.3, L.wings, s * (.36 + i * .17), .86 - i * .06, -.2, { s: [.55, 1.05 - i * .25, .1], rz: -s * .35 });
-  k.bake(body);
+  if (L.bx) L.bx(k); k.bake(body);
   const head = new T.Group(); head.position.y = 1.12; body.add(head); k = kit();
   const f = L.face || L.c; k.ball(.38, f, 0, .1, 0, { s: [1.06, .96, .98] });
   if (L.mane) for (let i = 0; i < 15; i++) { const a = i / 15 * Math.PI * 2; k.ball(.15, L.mane, Math.cos(a) * .4, .12 + Math.sin(a) * .39, -.06); } if (L.mane) k.ball(.37, L.mane, 0, .13, -.13);
@@ -334,7 +339,7 @@ function makeBuddy(T, kit, look, shirt) {
   if (L.stripes) { for (const s of [-1, 0, 1]) k.box(.05, .16, .05, L.stripes, s * .11, .43 - Math.abs(s) * .03, .1, { rz: -s * .3, rx: -.5 }); for (const s of [-1, 1]) for (const y of [.04, .14]) k.box(.15, .035, .05, L.stripes, s * .37, y, .08, { ry: s * .9 }); }
   if (L.horn) { k.cone(.07, .36, L.horn, 0, .6, .12, { rx: .25 }); for (let i = 0; i < 6; i++) k.ball(.12, ['#e879f9', '#a78bfa', '#60a5fa'][i % 3], 0, .48 - i * .11, -.16 - Math.sin(i / 5 * 3) * .2); }
   if (L.horns) for (const s of [-1, 1]) k.cone(.06, .34, L.horns, s * .15, .53, -.02, { rz: -s * .3, rx: -.3 }); if (L.beard) k.cone(.07, .2, '#ffffff', 0, -.26, .28, { rx: Math.PI }); if (L.trunk) for (let i = 0; i < 6; i++) k.ball(.1 - i * .006, L.c, 0, -.02 - i * .09, .4 + Math.sin(i * .5) * .09); if (L.spikes) for (let i = 0; i < 30; i++) { const a = i * 2.4, q2 = .1 + (i / 30) * .3; k.cone(.05, .24, L.spikes, Math.cos(a) * q2, .42 - q2 * .55, Math.sin(a) * q2 * .7 - .14, { n: 5, rz: -Math.cos(a) * .9, rx: Math.sin(a) * .9 - .3 }); }
-  k.bake(head);
+  if (L.x) L.x(k); k.bake(head);
   const limbs = []; // left arm, right arm, left leg, right leg
   for (const [x, y, arm] of [[-.29, .78, 1], [.29, .78, 1], [-.14, .36, 0], [.14, .36, 0]]) { const p = new T.Group(); p.position.set(x, y, 0); const q = kit(); q.add(new T.CapsuleGeometry(arm ? .075 : .095, arm ? .22 : .16, 4, 10), arm && shirt ? shirt : limb, 0, arm ? -.15 : -.12, 0); if (arm) q.ball(.09, limb, 0, -.32, 0); else q.rbox(.21, .13, .3, shirt ? '#dc2626' : limb, 0, -.29, .04); q.bake(p); body.add(p); limbs.push(p); }
   g.userData = { body, head, limbs }; return g;
@@ -387,7 +392,7 @@ function makeBuilding(T, kit, b) {
   if (b.locked) for (const s of [-1, 1]) { const p = new T.Group(); p.position.set(dx + s * b.door / 2, 0, d / 2 + .05); const k = kit(true), W2 = b.door / 2, c = -s * W2 / 2; k.box(W2 - .04, 3.35, .16, b.doorC || '#8f1d17', c, 1.7, 0, { t: 'plank' }); for (const y of [.12, 1.7, 3.28]) k.box(W2 - .04, .18, .22, b.trim || '#fff', c, y, 0); for (const x of [0, 1]) k.box(.18, 3.35, .22, b.trim || '#fff', -s * (x ? W2 - .11 : .1), 1.7, 0); k.box(.15, 2.25, .2, b.trim || '#fff', c, .92, 0, { rz: .87 }); k.box(.15, 2.25, .2, b.trim || '#fff', c, 2.5, 0, { rz: -.87 }); k.bake(p); g.add(p); G.doors.push(p); }
   G.mats = []; [G.back, G.front, G.roof].concat(G.doors).forEach(x => x.traverse(m => { if (m.material) G.mats.push(m.material); }));
   G.inside = (x, z) => Math.abs(x - b.x) < w / 2 - .1 && z > b.z - d / 2 && z < b.z + d / 2 + .3;
-  G.behind = (x, z) => Math.abs(x - b.x) < w / 2 + .8 && z <= b.z - d / 2 && z > b.z - d / 2 - 7;
+  G.behind = (x, z) => Math.abs(x - b.x) < w / 2 + (b.side || .8) && z <= b.z - d / 2 && z > b.z - d / 2 - 7;
   return G;
 }
 
@@ -495,12 +500,12 @@ const STYLES = {
 MR.start = function (r, area, api, env) {
   const T = W.BI3D, L = layoutOf(r.lvl), bag = [], cleanup = [], calm = !!(W.matchMedia && W.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const say = env.say, snd = n => env.Sound.play(n), note = (f, d) => { if (env.Sound.on) try { env.Sound.tone(f, 0, d || .35, { type: 'triangle', vol: .2 }); } catch (e) { } };
-  const later = (fn, ms) => env.later(() => { if (!dead) fn(); }, ms); let dead = false;
+  const later = (fn, ms) => env.later(() => { if (!dead) fn(); }, ms); let dead = false, M = null; /* M: the mission of levels 21-50 */
   area.innerHTML = `<div class="mr"><div class="mr-hud"><div class="mr-things">${r.things.map((_, i) => `<i data-t="${i}">?</i>`).join('')}</div><div class="mr-code" aria-label="door code">${r.code.map(() => '<i>🔒</i>').join('')}</div><i class="mr-key">🔑</i></div>
     <div class="mr-side"><button data-a="eye" aria-label="Show the picture again">👁️</button><button data-a="hint" aria-label="Show me the way">💡</button></div>
-    <div class="mr-coins"><span>🪙</span> <b>0</b></div><button class="mr-act" hidden></button><div class="mr-stick" hidden><i></i></div><div class="mr-strip"></div><div class="mr-tip">Drag to run • tap to go there</div><div class="mr-cards"></div></div>`;
+    <div class="mr-coins"><span>🪙</span> <b>0</b></div><button class="mr-act" hidden></button><div class="mr-stick" hidden><i></i></div><div class="mr-strip"></div><button class="mr-jump" hidden aria-label="Jump">⬆️</button><div class="mr-tip">Drag to run • tap to go there</div><div class="mr-cards"></div></div>`;
   const root = area.firstElementChild, q = s => root.querySelector(s), cards = q('.mr-cards'), actB = q('.mr-act'), stick = q('.mr-stick');
-  root.querySelectorAll('.mr-side button,.mr-key,.mr-coins span,.mr-code i').forEach(e => { e.innerHTML = env.pic(e.textContent); });
+  root.querySelectorAll('.mr-side button,.mr-key,.mr-coins span,.mr-code i,.mr-jump').forEach(e => { e.innerHTML = env.pic(e.textContent); });
   const goal = t => { r.prompt = t; const p = document.getElementById('g-prompt'); if (p) p.textContent = t; };
   const tell = (t, s, done) => { goal(t); r.say = s || t; say(r.say, done); };
 
@@ -508,7 +513,7 @@ MR.start = function (r, area, api, env) {
   const ren = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }); let pr = Math.min(2, W.devicePixelRatio || 1); ren.setPixelRatio(pr);
   ren.toneMapping = T.ACESFilmicToneMapping; ren.toneMappingExposure = 1.12; ren.shadowMap.enabled = true; ren.shadowMap.type = T.PCFShadowMap; root.prepend(ren.domElement); const cv = ren.domElement; cv.className = 'mr-cv';
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(42, 1, .5, 150), mist = new T.Color(L.mist), sky = new T.Color(L.sky); scene.background = mist.clone(); scene.fog = new T.Fog(L.mist, 15, 34);
-  scene.add(new T.HemisphereLight(L.id === 'cave' ? '#e4dcff' : '#e6f4ff', L.id === 'farm' ? '#8fae6c' : L.ground, 1.75)); const sun = new T.DirectionalLight(L.sun, 2.9); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); const sc = sun.shadow.camera; sc.left = sc.bottom = -19; sc.right = sc.top = 19; sc.near = 1; sc.far = 70; sun.shadow.bias = -.0006; sun.shadow.normalBias = .04; scene.add(sun, sun.target);
+  scene.add(new T.HemisphereLight(L.id === 'cave' || L.dark ? '#e4dcff' : '#e6f4ff', L.id === 'farm' ? '#8fae6c' : L.ground, 1.75)); const sun = new T.DirectionalLight(L.sun, 2.9); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); const sc = sun.shadow.camera; sc.left = sc.bottom = -19; sc.right = sc.top = 19; sc.near = 1; sc.far = 70; sun.shadow.bias = -.0006; sun.shadow.normalBias = .04; scene.add(sun, sun.target);
   const tex = painter(T, bag), kit = kitMaker(T, tex, bag);
   const track = o => { o.traverse(m => { if (m.geometry) bag.push(m.geometry); if (m.material) bag.push(m.material); }); return o; };
   const picTex = {}; // an emoji picture as a sprite texture
@@ -533,19 +538,19 @@ MR.start = function (r, area, api, env) {
   if (L.corn) { const f = L.corn, l = []; for (let x = f.x0 + .5; x < f.x1; x += 1.05) for (let z = f.z0 + .4; z < f.z1; z += .8) if (Math.hypot(x - 6.6, z - 8.9) > 1.7) l.push([x, z, Math.random() * 6, .8 + Math.random() * .3]); const k = kit(); k.cyl(.04, .05, 1.25, '#5a9e3a', 0, .62, 0, { n: 6 }); for (let i = 0; i < 5; i++) k.ball(.3, i % 2 ? '#6bb547' : '#7fc95a', Math.cos(i * 2.2) * .2, .35 + i * .17, Math.sin(i * 2.2) * .2, { s: [1, .12, .28], ry: -i * 2.2, rz: .5 }); k.cyl(.07, .08, .3, '#facc15', .12, .85, .06, { rz: -.3 }); inst(k, l); }
 
   /* buildings, furniture, landmarks */
-  const blds = L.buildings.map(b => { const g = makeBuilding(T, kit, b); scene.add(g.root); return g; }), main = blds.find(b => b.def.locked);
+  const blds = L.buildings.map(b => { const g = makeBuilding(T, kit, b); scene.add(g.root); return g; }), main = blds.find(b => b.def.locked), tall = [];
   let sails = null, water = null, puffT = 0; const puffs = [];
   const pool = (x, z, rad, col, glow, y) => { const g = new T.CircleGeometry(rad, 36), m = glow ? new T.MeshBasicMaterial({ color: col }) : new T.MeshStandardMaterial({ color: col, roughness: .12, metalness: .15 }), o = new T.Mesh(g, m); o.rotation.x = -Math.PI / 2; o.position.set(x, y || .07, z); o.receiveShadow = !glow; scene.add(o); return o; };
   for (const p of L.furniture.concat(L.props)) {
     if (p.tree) { const k = kit(); k.rock = L.rock || '#a8a29e'; k.big = /palm|leafy|cherry|bamboo|mushroom|snowpine|acacia|deadtree/.test(p.k) ? .8 : 1; TREES[p.k](k); k.bake(scene, p.x, 0, p.z); continue; }
-    if (p.site) { const k = kit(); SITES[p.k](k, { dark: L.id === 'cave', water: (rad, col, glow, dz) => pool(p.x, p.z + (dz || 0), rad, col, glow), puff: (x, y, z, cols) => puffs.push([p.x + x, y, p.z + z, cols]) }); k.bake(scene, p.x, 0, p.z); continue; }
+    if (p.site) { const k = kit(), n0 = scene.children.length; SITES[p.k](k, { dark: L.id === 'cave', water: (rad, col, glow, dz) => pool(p.x, p.z + (dz || 0), rad, col, glow), puff: (x, y, z, cols) => puffs.push([p.x + x, y, p.z + z, cols]) }); k.bake(scene, p.x, 0, p.z); if (L.mission && Math.abs(p.x - main.def.x) < 2.5) tall.push([p.z, scene.children.slice(n0)]); continue; }
     if (PROPS[p.k]) { const k = kit(); PROPS[p.k](k, p); k.bake(scene, p.x, 0, p.z); continue; }
     if (p.k === 'mill') { const k = kit(); k.cyl(1.5, 2.2, 5.6, '#e8e2d6', p.x, 2.8, p.z, { t: 'stone', n: 26 }); k.cone(1.95, 1.7, '#c2412d', p.x, 6.4, p.z, { t: 'tiles', n: 26 }); k.box(1, 1.9, .3, '#7a4a21', p.x, .95, p.z + 2.02, { t: 'plank', rx: -.12 }); for (const y of [2.9, 4.4]) { k.ring(.36, .07, '#fff', p.x, y, p.z + 2.33 - y * .14); k.cyl(.34, .34, .1, '#a5dcf5', p.x, y, p.z + 2.28 - y * .14, { rx: Math.PI / 2 }); } k.bake(scene);
       const s = kit(); s.cyl(.22, .22, .7, '#5b3716', 0, 0, -.1, { rx: Math.PI / 2 }); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2, c = Math.cos(a), n = Math.sin(a); s.box(.12, 3.3, .1, '#7a4a21', -n * 1.65, c * 1.65, .15, { rz: a }); s.box(.75, 2.4, .05, '#fffbeb', -n * 1.95 + c * .4, c * 1.95 + n * .4, .15, { rz: a }); for (let j = 0; j < 4; j++) s.box(.8, .06, .08, '#a26a35', -n * (1 + j * .62) + c * .4, c * (1 + j * .62) + n * .4, .17, { rz: a }); } sails = s.bake(scene, p.x, 5.2, p.z + 2.05); }
     if (p.k === 'pond') { const k = kit(); for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2; k.blob(.42 + Math.random() * .2, pick(['#b8b5ae', '#a8a29e', '#cfcac3']), p.x + Math.cos(a) * p.r, .08, p.z + Math.sin(a) * p.r, { s: [1.2, .7, 1] }); } for (let i = 0; i < 6; i++) { const a = 1 + i * 1.1, x = p.x + Math.cos(a) * (1.4 + i % 3 * .6), z = p.z + Math.sin(a) * (1.4 + i % 3 * .6); k.cyl(.36, .36, .04, '#4aa045', x, .12, z); if (i % 2) k.ball(.13, '#f9a8d4', x, .2, z); } for (let i = 0; i < 9; i++) { const a = 3.6 + i * .13; k.cyl(.03, .03, 1.3, '#5a9e3a', p.x + Math.cos(a) * 3.4, .6, p.z + Math.sin(a) * 3.4, { n: 5 }); k.cyl(.07, .07, .3, '#7a4a21', p.x + Math.cos(a) * 3.4, 1.2, p.z + Math.sin(a) * 3.4, { n: 6 }); } k.bake(scene);
       water = new T.Mesh(new T.CircleGeometry(p.r, 40), new T.MeshStandardMaterial({ color: '#2fa8e0', roughness: .12, metalness: .15 })); water.rotation.x = -Math.PI / 2; water.position.set(p.x, .07, p.z); water.receiveShadow = true; scene.add(water); }
   }
-  if (!calm && L.id !== 'cave') for (let i = 0; i < 6; i++) { const k = kit(); for (let j = 0; j < 4; j++) k.blob(1.3 + Math.random(), '#ffffff', j * 1.5 - 2, Math.random() * .6, 0, { s: [1, .6, 1] }); const c = k.bake(scene, -40 + i * 15, 17 + Math.random() * 4, -26 - Math.random() * 10); c.children.forEach(m => { m.castShadow = false; }); c.userData.cloud = 1; movers(c); }
+  if (!calm && L.id !== 'cave' && !L.dark) for (let i = 0; i < 6; i++) { const k = kit(); for (let j = 0; j < 4; j++) k.blob(1.3 + Math.random(), '#ffffff', j * 1.5 - 2, Math.random() * .6, 0, { s: [1, .6, 1] }); const c = k.bake(scene, -40 + i * 15, 17 + Math.random() * 4, -26 - Math.random() * 10); c.children.forEach(m => { m.castShadow = false; }); c.userData.cloud = 1; movers(c); }
   function movers(o) { (movers.list = movers.list || []).push(o); } const clouds = movers.list || [];
 
   /* chickens and a cow */
@@ -555,7 +560,7 @@ MR.start = function (r, area, api, env) {
 
   /* ---- what can be walked into, and the hero ---- */
   const sol = solids(L); const lock = sol.find(s => s.lock); let grid = makeGrid(L, sol);
-  const me = makeBuddy(T, kit, env.avatar, '#ef4444'); me.scale.setScalar(1.05); scene.add(me); const P = { x: L.start[0], z: L.start[1], face: Math.PI, sp: 0, t: 0, path: null, then: null };
+  const me = makeBuddy(T, kit, env.avatar, '#ef4444'); me.scale.setScalar(1.05); scene.add(me); const P = { x: L.start[0], z: L.start[1], face: Math.PI, sp: 0, t: 0, path: null, then: null, y: 0, vy: 0, slow: 0 };
   const guide = new T.Group(); { const k = kit(); k.cone(.3, .6, '#facc15', 0, 0, .55, { rx: Math.PI / 2 }); k.box(.2, .2, .55, '#facc15', 0, 0, .05); k.bake(guide); guide.traverse(m => { if (m.material) { m.castShadow = false; } }); guide.visible = false; scene.add(guide); }
   const mark = new T.Mesh(new T.RingGeometry(.34, .5, 28), new T.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .8, depthWrite: false })); mark.rotation.x = -Math.PI / 2; mark.position.y = .07; mark.visible = false; scene.add(mark);
 
@@ -579,7 +584,7 @@ MR.start = function (r, area, api, env) {
   function openSpot(u) {
     u.open = true; S.busy = true; snd('whoosh'); lidMove(u, true); const h = u.has, top = u.def.k === 'cupboard' ? 1.2 : 1;
     if (h.t === 'coins' || h.t === 'bird') { later(() => { if (h.t === 'coins') { S.coins += 5; q('.mr-coins b').textContent = S.coins; burst(u.x, top, u.z, 14, ['#fbbf24', '#fde047'], 5); snd('sparkle'); say('Five coins!'); } else { bird(u.x, u.z + .9, 1.6); burst(u.x, top, u.z, 8, ['#fff'], 3); snd('pop'); say(cr.call); } S.busy = false; }, 420); return; }
-    const it = h.t === 'thing' ? r.things[h.i] : r.decoys[h.i], sp = sprite(it.e, .1, true); sp.position.set(u.x, top, u.z); scene.add(sp); u.sp = sp;
+    if (M) { M.found(u, h.i, top); return; } const it = h.t === 'thing' ? r.things[h.i] : r.decoys[h.i], sp = sprite(it.e, .1, true); sp.position.set(u.x, top, u.z); scene.add(sp); u.sp = sp;
     tween(600, t => { const e = hop(t); sp.scale.set(1.35 * e, 1.35 * e, 1); sp.position.y = top + 1.15 * ease(t); });
     later(() => { snd('pop'); const c = card(`<div class="mr-big">${env.art(it.e)}</div><p>Was the <b>${it.nm}</b> in the magic picture?</p><div class="mr-row"><button class="btn" data-v="1">👍 Yes, take it</button><button class="btn orange" data-v="0">👎 No, leave it</button></div>`);
       say(`You found ${/^(milk|corn|cheese|bread)$/.test(it.nm) ? '' : /^[aeiou]/.test(it.nm) ? 'an ' : 'a '}${it.nm}! Was it in the magic picture?`);
@@ -588,7 +593,8 @@ MR.start = function (r, area, api, env) {
         c.close(); if (h.t === 'thing') take(h.i, sp, u.x, u.z); else { api.part(null, `Great remembering! The ${it.nm} was not in the picture.`); tween(400, t => { sp.scale.setScalar(1.35 * (1 - t) + .001); }, () => { scene.remove(sp); lidMove(u, false); }); S.busy = false; S.idle = 0; } })); }, 700);
   }
   /* a lost thing is collected: it flies to the buddy, then maybe shows the next door symbol */
-  function take(i, sp, x, z) {
+  function collect(i, sp, x, z, pic) { S.busy = true; S.idle = 0; S.found++; snd('chime'); burst(x, 1.6, z, 18, STARS, 4.5); if (sp) { const from = sp.position.clone(), s0 = sp.scale.x; tween(700, t => { sp.position.set(from.x + (P.x - from.x) * t, from.y + Math.sin(t * Math.PI) * 1.4 * (1 - t * .3), from.z + (P.z - from.z) * t); sp.scale.setScalar(s0 * (1 - t * .8)); }, () => scene.remove(sp)); } cheer(); const slot = q(`.mr-things [data-t="${i}"]`); if (slot && pic) { slot.classList.add('got'); slot.innerHTML = env.pic(pic); } api.part(null); clearMist(S.found / 5 * .75); }
+  function take(i, sp, x, z) { if (M) { M.take(i, sp, x, z); return; }
     S.busy = true; S.idle = 0; S.found++; const n = S.found; snd('chime'); burst(x, 1.6, z, 18, STARS, 4.5); const from = sp.position.clone(), s0 = sp.scale.x; tween(700, t => { sp.position.set(from.x + (P.x - from.x) * t, from.y + Math.sin(t * Math.PI) * 1.4 * (1 - t * .3), from.z + (P.z - from.z) * t); sp.scale.setScalar(s0 * (1 - t * .8)); }, () => scene.remove(sp));
     cheer(); const slot = q(`.mr-things [data-t="${i}"]`); slot.classList.add('got'); slot.innerHTML = env.pic(r.things[i].e); api.part(null); clearMist(n / 5 * .75);
     // spread the symbols over the five finds: the last one always comes with the last thing
@@ -604,8 +610,9 @@ MR.start = function (r, area, api, env) {
     const i = 5 - L.puzzles.length + n, [x, z] = p.podium, g = new T.Group(); g.position.set(x, 0, z); scene.add(g); const k = kit(); k.cyl(.5, .58, .7, '#e7e5e4', 0, .35, 0, { t: 'stone', n: 24 }); k.cyl(.6, .6, .12, '#fbbf24', 0, .74, 0, { n: 24 }); k.bake(g);
     const glass = new T.Mesh(new T.SphereGeometry(.58, 24, 14, 0, Math.PI * 2, 0, Math.PI / 2), new T.MeshStandardMaterial({ color: '#bfe9ff', transparent: true, opacity: .33, roughness: .05, depthWrite: false })); glass.scale.y = 1.7; glass.position.y = .8; g.add(glass);
     const sp = sprite(r.things[i].e, .8); sp.position.set(x, 1.25, z); scene.add(sp);
-    const u = { id: p.k, kind: 'puzzle', def: p, x, z, icon: p.k === 'shoot' ? '🎯' : '🧠', solved: false, live: false, thing: i }; u.on = () => !u.solved && !u.live && S.phase === 'search'; u.act = () => begin(u); uses.push(u);
-    u.finish = () => { u.solved = true; u.live = false; snd('chime'); tween(700, t => { glass.position.y = .8 + ease(t) * 2.4; glass.material.opacity = .33 * (1 - t); }, () => { glass.visible = false; }); later(() => take(i, sp, x, z), 750); }; return u;
+    let lift = null; if (L.mission) { const b = kit(); [[-.4, '#ef4444'], [0, '#facc15'], [.4, '#3b82f6']].forEach((c, j) => { b.ball(.34, c[1], c[0], 3.7 + (j % 2) * .35, 0, { s: [1, 1.15, 1] }); b.cyl(.012, .012, 1.3, '#e2e8f0', c[0] * .6, 3, 0, { n: 4, rz: -c[0] * .5 }); }); b.cyl(.62, .62, .08, '#fbbf24', 0, 1.98, 0, { n: 24 }); lift = b.bake(g); glass.position.y += 1.2; sp.position.y += 1.2; }
+    const u = { id: p.k, kind: 'puzzle', def: p, x, z, icon: p.k === 'shoot' ? '🎯' : '🧠', solved: false, live: false, thing: i }; u.on = () => !u.solved && !u.live && S.phase === 'search' && !(M && M.holdShoot && M.holdShoot()); u.act = () => begin(u); uses.push(u);
+    u.finish = () => { if (lift) { const y0 = lift.position.y; tween(900, t => { const d = -1.2 * ease(t); lift.position.y = y0 + d; glass.position.y = 2 + d; sp.position.y = 2.45 + d; }, () => { lift.visible = false; burst(x, 2.6, z, 20, ['#ef4444', '#facc15', '#3b82f6'], 3); lift = null; u.finish(); }); return; } u.solved = true; u.live = false; snd('chime'); tween(700, t => { glass.position.y = .8 + ease(t) * 2.4; glass.material.opacity = .33 * (1 - t); }, () => { glass.visible = false; }); later(() => take(i, sp, x, z), 750); }; return u;
   });
   function begin(u) { u.live = true; S.idle = 0; u.def.k === 'tiles' ? tilesStart(u) : u.def.k === 'scale' ? scaleStart(u) : shootStart(u); }
 
@@ -640,14 +647,14 @@ MR.start = function (r, area, api, env) {
   const bubM = new T.MeshStandardMaterial({ color: '#7dd3fc', transparent: true, opacity: .75, roughness: .1, fog: false }); bag.push(bubM);
   const textTex = {}; const textOf = s => textTex[s] || (textTex[s] = (() => { const c = document.createElement('canvas'); c.width = c.height = 160; const x = c.getContext('2d'); x.font = `900 ${s.length > 1 ? 92 : 118}px "Trebuchet MS",sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineWidth = 18; x.lineJoin = 'round'; x.strokeStyle = '#1e293b'; x.strokeText(s, 80, 88); x.fillStyle = '#fff'; x.fillText(s, 80, 88); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; bag.push(t); return t; })());
   function shootStart() { aim.on = true; S.busy = true; P.path = null; mark.visible = false; endStick(); actB.hidden = true; root.classList.add('aim'); wall.visible = true; aim.round = 0; blaster.rotation.set(0, 0, 0); q('.mr-tip').classList.add('bye'); snd('whoosh'); later(rangeRound, 700); }
-  const frame = n => { const cols = Math.min(n, cam.aspect < 1.2 ? 3 : cam.aspect < 1.5 ? 4 : 5), rows = Math.ceil(n / cols), t = Math.tan(cam.fov * Math.PI / 360), top = 1 - 2 * (strip.offsetTop + strip.offsetHeight + 6) / (root.clientHeight || 1), low = -.45, tall = (rows - 1) * 1.6 + 1.85, D = Math.max(10.1, (cols * 1.5 + .4) / (2 * t * cam.aspect), tall / (t * Math.max(.3, top - low))); /* the balloons fill the space between the task strip and the buddy */ aim.d = D - 5.1; aim.y = 2.55 + rows * .3; aim.look = aim.y - (top + low) / 2 * t * D; return [cols, rows]; };
+  const frame = n => { const cols = Math.min(n, cam.aspect < 1.2 ? 3 : cam.aspect < 1.5 ? 4 : 5), rows = Math.ceil(n / cols), t = Math.tan(cam.fov * Math.PI / 360), top = 1 - 2 * (strip.offsetTop + strip.offsetHeight + 6) / (root.clientHeight || 1), low = -.45, tall = (rows - 1) * 1.6 + 1.85, D = Math.max(10.1, (cols * 1.5 + .4 + (r.shoot.rounds[aim.round] && r.shoot.rounds[aim.round].move ? 1.3 : 0)) / (2 * t * cam.aspect), tall / (t * Math.max(.3, top - low))); /* the balloons fill the space between the task strip and the buddy */ aim.d = D - 5.1; aim.y = 2.55 + rows * .3; aim.look = aim.y - (top + low) / 2 * t * D; return [cols, rows]; };
   function rangeRound() { const R = r.shoot.rounds[aim.round], n = R.items.length; aim.k = 0; drawStrip(); const [cols, rows] = frame(n); aim.miss = 0; aim.wait = false; aim.n = n; aim.bal.forEach(b => scene.remove(b.g)); aim.bal = R.items.map((it, i) => { const g = new T.Group(), m = new T.MeshStandardMaterial({ color: it.c, emissive: it.c, emissiveIntensity: .12, roughness: .25, fog: false }); bag.push(m); const b = new T.Mesh(BALL, m); b.scale.y = 1.12; const kn = new T.Mesh(KNOT, m); kn.position.y = -.68; g.add(b, kn);
       if (it.e || it.s) { const sm = new T.SpriteMaterial({ map: it.e ? picOf(it.e) : textOf(it.s), fog: false, toneMapped: false, depthWrite: false, depthTest: false }); bag.push(sm); const sp = new T.Sprite(sm); sp.scale.setScalar(it.e ? .82 : .86); sp.renderOrder = 5; g.add(sp); }
       const row = Math.floor(i / cols), inRow = Math.min(cols, n - row * cols); g.position.set(aim.x + ((i % cols) - (inRow - 1) / 2) * 1.5, -2, aim.z - 4); scene.add(g); return { g, m, v: it.v, x: g.position.x, y: aim.y + ((rows - 1) / 2 - row) * 1.6, ph: i * 1.7, up: -i * .07, shake: 0, off: false }; });
     tell(R.prompt, R.say); }
-  function drawStrip() { const R = r.shoot.rounds[aim.round]; strip.innerHTML = (R.pic ? `<span class="p">${env.art(R.pic)}</span>` : '') + (R.dot ? `<span class="dot" style="background:${R.dot}"></span>` : '') + R.goals.map((g, i) => `<i class="${i < aim.k ? 'got' : i === aim.k ? 'now' : ''}">${R.show ? R.show[i] : i < aim.k ? '✓' : ''}</i>`).join(''); }
+  function drawStrip() { const R = r.shoot.rounds[aim.round]; strip.innerHTML = (R.row || []).map(e => `<span class="p">${env.art(e)}</span>`).join('') + (R.pic ? `<span class="p">${env.art(R.pic)}</span>` : '') + (R.dot ? `<span class="dot" style="background:${R.dot}"></span>` : '') + R.goals.map((g, i) => `<i class="${i < aim.k ? 'got' : i === aim.k ? 'now' : ''}">${R.show ? R.show[i] : i < aim.k ? '✓' : ''}</i>`).join(''); }
   function rangeFit() { const n = aim.n, [cols, rows] = frame(n); aim.bal.forEach((b, i) => { const row = Math.floor(i / cols), inRow = Math.min(cols, n - row * cols); b.x = aim.x + ((i % cols) - (inRow - 1) / 2) * 1.5; b.y = aim.y + ((rows - 1) / 2 - row) * 1.6; }); }
-  const rightOne = b => !b.off && b.v === r.shoot.rounds[aim.round].goals[aim.k];
+  const rightOne = b => { const R = r.shoot.rounds[aim.round]; return !b.off && (R.any ? R.goals.includes(b.v) : b.v === R.goals[aim.k]); };
   function shootAt(px, py) { if (aim.wait) return; let hitB = null, bd = 1e9; for (const b of aim.bal) if (!b.off) { const [a, c] = screen(b.g.position.x, b.g.position.y, b.g.position.z), [e] = screen(b.g.position.x + .56, b.g.position.y, b.g.position.z), R0 = Math.max(26, (e - a) * 1.2), d = Math.hypot(a - px, c - py); if (d < R0 && d < bd) { bd = d; hitB = b; } }
     const to = new T.Vector3(); if (hitB) to.copy(hitB.g.position); else { const b = cv.getBoundingClientRect(); ndc.set((px - b.left) / b.width * 2 - 1, 1 - (py - b.top) / b.height * 2); ray.setFromCamera(ndc, cam); const k = (aim.z - 4.4 - ray.ray.origin.z) / ray.ray.direction.z; to.copy(ray.ray.origin).addScaledVector(ray.ray.direction, k); }
     aim.wait = true; blaster.lookAt(blaster.position.x * 2 - to.x, blaster.position.y * 2 - to.y, blaster.position.z * 2 - to.z); snd('shoot'); const o = new T.Mesh(BUB, bubM), from = blaster.position.clone(); scene.add(o); tween(260, t => { o.position.lerpVectors(from, to, t); o.scale.setScalar(1 + t * .8); }, () => { scene.remove(o); land(hitB, to); }); }
@@ -655,9 +662,9 @@ MR.start = function (r, area, api, env) {
     if (!rightOne(b)) { b.shake = 1; aim.miss++; api.no(null); return; }
     b.off = true; b.g.visible = false; aim.miss = 0; aim.k++; burst(b.g.position.x, b.g.position.y, b.g.position.z, 16, ['#' + b.m.color.getHexString(), '#ffffff', '#fde047'], 4); api.part(null, aim.k < R.goals.length ? (R.call ? R.call[aim.k - 1] : '') : ''); drawStrip();
     if (aim.k === R.goals.length) { aim.wait = true; snd('chime'); if (R.done) say(R.done); later(() => { if (++aim.round < r.shoot.rounds.length) rangeRound(); else rangeEnd(); }, R.done ? 1700 : 900); } }
-  function rangeEnd() { aim.on = false; root.classList.remove('aim'); aim.bal.forEach(b => { b.off = true; b.g.visible = false; }); snd('fanfare'); tween(700, t => { wall.position.y = -9 * t; }, () => { wall.visible = false; }); blaster.rotation.set(0, -.7, 0); blaster.position.set(gz.def.x, 1.15, gz.def.z); goal(`Find the lost things! ${S.found} of 5`); later(() => gz.finish(), 500); }
+  function rangeEnd() { aim.on = false; root.classList.remove('aim'); aim.bal.forEach(b => { b.off = true; b.g.visible = false; }); snd('fanfare'); tween(700, t => { wall.position.y = -9 * t; }, () => { wall.visible = false; }); blaster.rotation.set(0, -.7, 0); blaster.position.set(gz.def.x, 1.15, gz.def.z); goal(M ? M.goalText() : `Find the lost things! ${S.found} of 5`); later(() => gz.finish(), 500); }
   function aimTick(dt) { if (!gz) return; aim.t = clamp(aim.t + (aim.on ? dt : -dt) / .7, 0, 1); if (!aim.on) return; wall.position.y += (0 - wall.position.y) * Math.min(1, dt * 7); const sx = aim.x, sz = aim.z + 1.15, m = Math.min(1, dt * 9); P.x += (sx - P.x) * m; P.z += (sz - P.z) * m; P.face = Math.PI; blaster.position.set(sx + .42, 1.42, aim.z + .75); me.userData.limbs[1].rotation.x = -1.5;
-    for (const b of aim.bal) { if (b.off) continue; b.up = Math.min(1, b.up + dt * 1.6); const e = b.up < 0 ? 0 : hop(b.up); if (b.shake > 0) b.shake = Math.max(0, b.shake - dt * 1.6); b.g.position.set(b.x + Math.sin(P.t * 28) * .16 * b.shake + Math.sin(P.t * .9 + b.ph) * .07, -2 + (b.y + 2) * e + Math.sin(P.t * 1.7 + b.ph) * .1, aim.z - 4); const help = aim.miss >= 1 && rightOne(b); b.g.scale.setScalar(help ? 1.1 + Math.sin(P.t * 8) * .1 : 1); b.m.emissiveIntensity = help ? .55 + Math.sin(P.t * 8) * .3 : .12; } }
+    for (const b of aim.bal) { if (b.off) continue; b.up = Math.min(1, b.up + dt * 1.6); const e = b.up < 0 ? 0 : hop(b.up); if (b.shake > 0) b.shake = Math.max(0, b.shake - dt * 1.6); b.g.position.set(b.x + Math.sin(P.t * 28) * .16 * b.shake + (r.shoot.rounds[aim.round] && r.shoot.rounds[aim.round].move ? Math.sin(P.t * .8) * .6 : Math.sin(P.t * .9 + b.ph) * .07), -2 + (b.y + 2) * e + Math.sin(P.t * 1.7 + b.ph) * .1, aim.z - 4); const help = aim.miss >= 1 && rightOne(b); b.g.scale.setScalar(help ? 1.1 + Math.sin(P.t * 8) * .1 : 1); b.m.emissiveIntensity = help ? .55 + Math.sin(P.t * 8) * .3 : .12; } }
 
   /* ---- the key riddle ---- */
   const digs = L.keys.filter(k => r.keys.includes(k.id)).map(k => { const g = kit(); g.cyl(.62, .72, .14, '#8f6238', 0, .05, 0, { t: 'dirt', n: 20 }); g.box(.8, .05, .16, '#fff', 0, .14, 0, { ry: .78 }); g.box(.8, .05, .16, '#fff', 0, .14, 0, { ry: -.78 }); const o = g.bake(scene, k.x, 0, k.z); o.visible = false; const u = { id: 'dig' + k.id, kind: 'dig', def: k, x: k.x, z: k.z, icon: '⛏️', g: o, dug: false }; u.on = () => S.phase === 'key' && !u.dug; u.act = () => dig(u); uses.push(u); return u; });
@@ -667,27 +674,27 @@ MR.start = function (r, area, api, env) {
     u.dug = true; S.phase = 'door'; S.key = true; const sp = sprite('🔑', 1.3, true); scene.add(sp); snd('fanfare'); burst(u.x, 1, u.z, 24, STARS, 5); cheer(); tween(1500, t => { sp.position.set(u.x, .4 + ease(t) * 2.3, u.z); sp.scale.setScalar(1.3 * Math.min(1, (1 - t) * 6) + .001); }, () => scene.remove(sp)); q('.mr-key').classList.add('got'); digs.forEach(d => { d.g.visible = false; }); clearMist(.85); api.part(null); tell('Take the key to the big door!', `You found the key at ${u.def.nm}! Now run to the big door!`); later(() => { S.busy = false; }, 900); }, 450); }
 
   /* ---- the big door: key, code, place ---- */
-  const dz = main.def.z + main.def.d / 2 + .9, dxx = main.def.x + (main.def.doorX || 0); const doorU = { id: 'door', kind: 'door', x: dxx, z: dz, icon: '🚪', reach: 2.4 }; doorU.on = () => S.phase === 'door' || S.phase === 'search' || S.phase === 'key'; doorU.act = () => { if (S.phase !== 'door') { snd('bump'); tween(350, t => { main.doors.forEach((d, i) => { d.rotation.y = Math.sin(t * 25) * .03 * (1 - t); }); }); say(S.phase === 'key' ? 'It is locked. Find the key first!' : 'It is locked. Find the five lost things first!'); return; } codePad(); }; uses.push(doorU);
+  const dz = main.def.z + main.def.d / 2 + .9, dxx = main.def.x + (main.def.doorX || 0); const doorU = { id: 'door', kind: 'door', x: dxx, z: dz, icon: '🚪', reach: 2.4 }; doorU.on = () => S.phase === 'door' || S.phase === 'search' || S.phase === 'key'; doorU.act = () => { if (S.phase !== 'door') { snd('bump'); tween(350, t => { main.doors.forEach((d, i) => { d.rotation.y = Math.sin(t * 25) * .03 * (1 - t); }); }); say(M ? M.locked() : S.phase === 'key' ? 'It is locked. Find the key first!' : 'It is locked. Find the five lost things first!'); return; } if (M && !r.code.length) finale(); else codePad(); }; uses.push(doorU);
   const padlock = sprite('🔒', 1.05); padlock.position.set(dxx, 1.75, main.def.z + main.def.d / 2 + .45); scene.add(padlock);
   function codePad() { S.busy = true; let k = 0; const pad = r.pad; const c = card(`<h3>🔑 The key fits! Now the door code</h3><div class="mr-slots">${r.code.map(() => '<i>?</i>').join('')}</div><div class="mr-pad${pad.length === 4 ? ' four' : ''}">${pad.map((s, i) => `<button data-i="${i}" aria-label="${s[1]}">${env.art(s[0])}</button>`).join('')}</div>`), sl = c.el.querySelectorAll('.mr-slots i'), bs = [...c.el.querySelectorAll('.mr-pad button')]; r.say = 'The key fits! Now tap the door code in the same order!'; say(r.say); goal('Tap the door code in order');
-    bs.forEach((b, i) => b.addEventListener('click', () => { if (k >= r.code.length) return; if (pad[i] !== r.code[k]) { api.no(b, () => bs[pad.indexOf(r.code[k])].classList.add('glow')); return; } bs.forEach(x => x.classList.remove('glow')); sl[k].innerHTML = env.pic(pad[i][0]); sl[k].classList.add('got'); k++; note(392 + k * 70); if (k === r.code.length) { api.part(null); snd('chime'); later(() => { c.close(); where(); }, 800); } else api.part(b); })); }
+    bs.forEach((b, i) => b.addEventListener('click', () => { if (k >= r.code.length) return; if (pad[i] !== r.code[k]) { api.no(b, () => bs[pad.indexOf(r.code[k])].classList.add('glow')); return; } bs.forEach(x => x.classList.remove('glow')); sl[k].innerHTML = env.pic(pad[i][0]); sl[k].classList.add('got'); k++; note(392 + k * 70); if (k === r.code.length) { api.part(null); snd('chime'); later(() => { c.close(); if (M) finale(); else where(); }, 800); } else api.part(b); })); }
   function where() { const c = card(`<h3>Last question. Where are we?</h3><div class="mr-found">${r.things.map(t => env.art(t.e)).join('')}</div><div class="mr-pad three">${r.guess.map(g => `<button data-g="${g[0]}">${env.art(g[2])}<small>${g[1]}</small></button>`).join('')}</div>`); r.say = `You found ${r.things.map(t => t.nm).join(', ')}. Where are we? ${r.guess.map(g => g[1]).join(', or ')}?`; say(r.say); goal('Where are we?'); const bs = [...c.el.querySelectorAll('[data-g]')]; bs.forEach(b => b.addEventListener('click', () => { if (b.dataset.g !== r.answer) { api.no(b, () => bs.find(x => x.dataset.g === r.answer).classList.add('glow')); return; } api.part(b); later(() => { c.close(); finale(); }, 500); })); }
   let show = null; // camera target during the finale
-  function finale() { S.phase = 'end'; S.busy = true; S.over = true; P.path = null; const nm = PLACES.find(p => p[0] === r.answer)[1]; goal(`We are at the ${nm}!`); scene.remove(padlock); snd('fanfare'); lock.off = true; clearMist(1); show = { x: dxx, z: dz - .4 };
+  function finale() { S.phase = 'end'; S.busy = true; S.over = true; P.path = null; const nm = L.nm || PLACES.find(p => p[0] === r.answer)[1]; const here = L.at || `at the ${nm}`; goal(`We are ${here}!`); tall.forEach(o => { if (o[0] > dz + 2) o[1].forEach(m => { m.visible = false; }); }); scene.remove(padlock); snd('fanfare'); lock.off = true; clearMist(1); show = { x: dxx, z: dz - .4 };
     const Z = main.def.z + .6, ch = new T.Group(); ch.position.set(dxx + 1.5, .1, Z); ch.scale.setScalar(1.5); scene.add(ch); let k = kit(); HIDE.chest[0](k); for (let i = 0; i < 22; i++) k.ball(.09, pick(['#fbbf24', '#fde047', '#38bdf8', '#f472b6', '#4ade80']), (Math.random() - .5) * .85, .55 + Math.random() * .14, (Math.random() - .5) * .45); k.bake(ch); const lid = new T.Group(); lid.position.set(0, .8, -.42); lid.rotation.x = -1.2; k = kit(); HIDE.chest[1](k); k.bake(lid); ch.add(lid);
     const fr = makeBuddy(T, kit, L.friend.spec); fr.position.set(dxx - 1.3, .1, Z - .5); fr.scale.setScalar(L.friend.spec === 'elephant' ? 1.15 : .9); scene.add(fr); const a0 = P.x, b0 = P.z; tween(700, t => { P.x = a0 + (dxx - a0) * t; P.z = b0 + (dz + 1.6 - b0) * t; P.face = Math.PI; });
     later(() => { snd('whoosh'); tween(1500, t => { const e = ease(t); main.doors[0].rotation.y = -e * 1.95; main.doors[1].rotation.y = e * 1.95; }); }, 750);
-    later(() => { burst(dxx, 1.5, dz - 1, 40, STARS, 6); snd('sparkle'); const z0 = fr.position.z; tween(1500, t => { fr.position.z = z0 + (dz + .3 - z0) * t; fr.position.x = dxx - 1.3 * (1 - t * .15); fr.position.y = .1 + Math.abs(Math.sin(t * Math.PI * 4)) * .45; poseBuddy(fr, t * 3, 1); }, () => { party = fr; }); say(`Hooray! We are at the ${nm}! ${L.friend.nm} is your new friend!`); }, 2100);
+    later(() => { burst(dxx, 1.5, dz - 1, 40, STARS, 6); snd('sparkle'); const z0 = fr.position.z; tween(1500, t => { fr.position.z = z0 + (dz + .3 - z0) * t; fr.position.x = dxx - 1.3 * (1 - t * .15); fr.position.y = .1 + Math.abs(Math.sin(t * Math.PI * 4)) * .45; poseBuddy(fr, t * 3, 1); }, () => { party = fr; }); say(`Hooray! We are ${here}! ${L.friend.nm} is your new friend!`); }, 2100);
     later(() => { env.friend(L.friend.icon); burst(dxx, 2.4, dz, 40, STARS, 6); api.ok(null, 'You opened the treasure room!'); }, 7200); }
   let party = null;
 
   /* ---- cards over the game ---- */
   function card(html) { P.path = null; endStick(); actB.hidden = true; const el = document.createElement('div'); el.className = 'mr-card'; el.innerHTML = `<div class="mr-box">${html}</div>`; cards.appendChild(el); return { el, close() { el.remove(); } }; }
   function picture(sec, done) { S.busy = true; const c = card(`<h3>🔮 The magic picture</h3><div class="mr-pics">${r.things.map(t => `<span>${env.art(t.e)}<small>${t.nm}</small></span>`).join('')}</div><div class="mr-time"><i style="animation-duration:${sec}s"></i></div>`); let ended = false; const end = () => { if (ended || dead) return; ended = true; snd('whoosh'); c.el.classList.add('bye'); later(() => { c.close(); S.busy = false; done(); }, 380); }; later(end, sec * 1000); }
-  q('[data-a=eye]').addEventListener('click', () => { if (S.busy || S.phase !== 'search') return; S.looks++; if (S.looks > 2) api.slip(.5); say('Look again!'); picture(4, () => { S.idle = 0; }); });
-  function targets() { if (S.phase === 'search') return uses.filter(u => u.on() && (u.kind === 'puzzle' || u.kind === 'spot' && u.has.t === 'thing')); if (S.phase === 'key') return digs.filter(d => d.def.id === r.key); if (S.phase === 'door') return [doorU]; return []; }
+  q('[data-a=eye]').addEventListener('click', () => { if (S.busy) return; if (M) { if (M.eye) M.eye(); return; } if (S.phase !== 'search') return; S.looks++; if (S.looks > 2) api.slip(.5); say('Look again!'); picture(4, () => { S.idle = 0; }); });
+  function targets() { if (M && (S.phase !== 'door' || M.blocked && M.blocked())) return M.targets(); if (S.phase === 'search') return uses.filter(u => u.on() && (u.kind === 'puzzle' || u.kind === 'spot' && u.has.t === 'thing')); if (S.phase === 'key') return digs.filter(d => d.def.id === r.key); if (S.phase === 'door') return [doorU]; return []; }
   const nearest = l => l.slice().sort((a, b) => Math.hypot(a.x - P.x, a.z - P.z) - Math.hypot(b.x - P.x, b.z - P.z))[0]; let guideT = 0, guideU = null;
-  q('[data-a=hint]').addEventListener('click', () => { if (S.busy) return; const t = nearest(targets()); if (!t) return; if (S.phase === 'key') { say(clueSay()); if (!S.keyHint) { S.keyHint = true; return; } } guideU = t; guideT = 6; snd('sparkle'); if (S.phase !== 'key') say('Follow the yellow arrow!'); });
+  q('[data-a=hint]').addEventListener('click', () => { if (S.busy) return; const t = nearest(targets()); if (!t) return; if (S.phase === 'key') { say(clueSay()); if (!S.keyHint) { S.keyHint = true; return; } } if (M && M.hint) M.hint(); guideU = t; guideT = 6; snd('sparkle'); if (S.phase !== 'key') say('Follow the yellow arrow!'); });
 
   /* ---- controls: drag = joystick, tap = go there, keys = steer ---- */
   const key = {}, joy = { x: 0, z: 0, on: false }; let ptr = null;
@@ -703,12 +710,13 @@ MR.start = function (r, area, api, env) {
   function goUse(u) { if (Math.hypot(u.x - P.x, u.z - P.z) < (u.reach || REACH) - .15) { P.path = null; use(u); } else goTo(u.x, u.z, u); }
   function use(u) { if (S.busy || !u.on()) return; P.face = Math.atan2(u.x - P.x, u.z - P.z); u.act(); }
   let cand = null; actB.addEventListener('click', () => { if (cand) use(cand); });
-  const kd = e => { if (e.target && /INPUT|SELECT/.test(e.target.tagName)) return; const k = e.key.toLowerCase(); if (/^arrow/.test(k)) e.preventDefault(); if ((k === ' ' || k === 'enter') && !S.busy) { e.preventDefault(); if (cand && !e.repeat) use(cand); return; } key[k] = 1; }, ku = e => { key[e.key.toLowerCase()] = 0; }, blur = () => { for (const k in key) key[k] = 0; endStick(); };
+  const kd = e => { if (e.target && /INPUT|SELECT/.test(e.target.tagName)) return; const k = e.key.toLowerCase(); if (/^arrow/.test(k)) e.preventDefault(); if ((k === ' ' || k === 'enter') && !S.busy) { e.preventDefault(); if (cand && !e.repeat) use(cand); else if (M && M.jump) jump(); return; } key[k] = 1; }, ku = e => { key[e.key.toLowerCase()] = 0; }, blur = () => { for (const k in key) key[k] = 0; endStick(); };
   addEventListener('keydown', kd); addEventListener('keyup', ku); addEventListener('blur', blur); cleanup.push(() => { removeEventListener('keydown', kd); removeEventListener('keyup', ku); removeEventListener('blur', blur); });
+  const jumpB = q('.mr-jump'); function jump() { if (S.busy || P.y > 0) return; P.vy = 6.4; P.y = .01; snd('pop'); } jumpB.addEventListener('pointerdown', e => { e.preventDefault(); jump(); });
   let cheerT = 0; function cheer() { cheerT = 1; }
 
   /* coins on the paths */
-  const coins = []; { const k = kit(); k.cyl(.24, .24, .07, '#fbbf24', 0, 0, 0, { rx: Math.PI / 2, n: 20 }); k.cyl(.16, .16, .09, '#fde68a', 0, 0, 0, { rx: Math.PI / 2, n: 20 }); const proto = k.bake(null); L.coins.forEach(p => { if (sol.some(s => hits(s, p[0], p[1], .3))) return; const c = proto.clone(); c.position.set(p[0], .65, p[1]); scene.add(c); coins.push(c); }); cleanup.push(() => track(proto)); }
+  const coins = []; { const k = kit(); k.cyl(.24, .24, .07, '#fbbf24', 0, 0, 0, { rx: Math.PI / 2, n: 20 }); k.cyl(.16, .16, .09, '#fde68a', 0, 0, 0, { rx: Math.PI / 2, n: 20 }); const proto = k.bake(null); L.coins.forEach(p => { if ((r.hurdles || []).some(h => Math.hypot(h.x - p[0], h.z - p[1]) < .9) || sol.some(s => hits(s, p[0], p[1], .3))) return; const c = proto.clone(); c.position.set(p[0], .65, p[1]); scene.add(c); coins.push(c); }); cleanup.push(() => track(proto)); }
 
   /* ---- size, camera, main loop ---- */
   let wide = 1; const fit = () => { const w = root.clientWidth || 1, h = root.clientHeight || 1; ren.setSize(w, h, false); cam.aspect = w / h; wide = clamp(1.25 / cam.aspect, .92, 1.6); cam.updateProjectionMatrix(); setMist(); if (aim.on && aim.n) { rangeFit(); } }; fit(); addEventListener('resize', fit); cleanup.push(() => removeEventListener('resize', fit));
@@ -717,11 +725,11 @@ MR.start = function (r, area, api, env) {
   function tick(dt) {
     P.t += dt; let vx = 0, vz = 0;
     if (!S.busy) { vx = (key.arrowright || key.d ? 1 : 0) - (key.arrowleft || key.a ? 1 : 0); vz = (key.arrowdown || key.s ? 1 : 0) - (key.arrowup || key.w ? 1 : 0); if (vx || vz) { const m = Math.hypot(vx, vz); vx /= m; vz /= m; P.path = null; P.then = null; q('.mr-tip').classList.add('bye'); } else if (joy.on) { vx = joy.x; vz = joy.z; } }
-    const v = 5.6; if (P.path && !S.over && (!S.busy || tz && tz.live)) { if (!P.path.length) { P.path = null; mark.visible = false; const u = P.then; P.then = null; if (u && Math.hypot(u.x - P.x, u.z - P.z) < (u.reach || REACH) + .5) use(u); } else { const [a, b] = P.path[0], d = Math.hypot(a - P.x, b - P.z); if (d < v * dt + .02) { P.x = a; P.z = b; P.path.shift(); } vx = (a - P.x) / (d || 1); vz = (b - P.z) / (d || 1); } }
+    if (P.y > 0) { P.vy -= 17 * dt; P.y = Math.max(0, P.y + P.vy * dt); } if (P.slow > 0) P.slow -= dt; const v = P.slow > 0 ? 2.8 : 5.6; if (P.path && !S.over && (!S.busy || tz && tz.live)) { if (!P.path.length) { P.path = null; mark.visible = false; const u = P.then; P.then = null; if (u && Math.hypot(u.x - P.x, u.z - P.z) < (u.reach || REACH) + .5) use(u); } else { const [a, b] = P.path[0], d = Math.hypot(a - P.x, b - P.z); if (d < v * dt + .02) { P.x = a; P.z = b; P.path.shift(); } vx = (a - P.x) / (d || 1); vz = (b - P.z) / (d || 1); } }
     const m = Math.min(1, Math.hypot(vx, vz)); if (m > .08) { const nx = P.x + vx * v * dt, nz = P.z + vz * v * dt; if (P.path) { P.x = nx; P.z = nz; } else if (!step(nx, nz) && !step(nx, P.z) && !step(P.x, nz)) { /* slide around round things */ const s = Math.sign(vx * .3 + vz * .7) || 1; step(P.x - vz * s * v * dt * .7, P.z + vx * s * v * dt * .7) || step(P.x + vz * s * v * dt * .7, P.z - vx * s * v * dt * .7); }
       let da = Math.atan2(vx, vz) - P.face; da = Math.atan2(Math.sin(da), Math.cos(da)); P.face += da * Math.min(1, dt * 13); stepT += dt * m; if (stepT > .24) { stepT = 0; if (env.Sound.on) try { env.Sound.tone(150 + Math.random() * 60, 0, .06, { type: 'triangle', vol: .05 }); } catch (e) { } if (++dust % 2 && !calm) burst(P.x, .08, P.z, 1, ['#e8d3ad'], .9); } }
     P.sp += (m - P.sp) * Math.min(1, dt * 12); if (m < .08 && !P.path) mark.visible = false; if (mark.visible) mark.scale.setScalar(1 + Math.sin(P.t * 7) * .12);
-    const inB = blds.find(b => b.inside(P.x, P.z)); me.position.set(P.x, inB ? .08 : 0, P.z); me.rotation.y = P.face; poseBuddy(me, P.t, P.sp); if (cheerT > 0) { cheerT -= dt; me.position.y += Math.abs(Math.sin(cheerT * 9)) * .5; me.userData.limbs[0].rotation.x = me.userData.limbs[1].rotation.x = -2.8; } if (party) { party.position.y = .02 + Math.abs(Math.sin(P.t * 5)) * .35; me.position.y = Math.abs(Math.cos(P.t * 5)) * .35; me.userData.limbs[0].rotation.x = me.userData.limbs[1].rotation.x = party.userData.limbs[0].rotation.x = party.userData.limbs[1].rotation.x = -2.8; me.rotation.y = .35; party.rotation.y = 0; }
+    const inB = blds.find(b => b.inside(P.x, P.z)); me.position.set(P.x, (inB ? .08 : 0) + P.y, P.z); if (M) M.tick(dt, vx, vz, m); me.rotation.y = P.face; poseBuddy(me, P.t, P.sp); if (cheerT > 0) { cheerT -= dt; me.position.y += Math.abs(Math.sin(cheerT * 9)) * .5; me.userData.limbs[0].rotation.x = me.userData.limbs[1].rotation.x = -2.8; } if (party) { party.position.y = .02 + Math.abs(Math.sin(P.t * 5)) * .35; me.position.y = Math.abs(Math.cos(P.t * 5)) * .35; me.userData.limbs[0].rotation.x = me.userData.limbs[1].rotation.x = party.userData.limbs[0].rotation.x = party.userData.limbs[1].rotation.x = -2.8; me.rotation.y = .35; party.rotation.y = 0; }
     // buildings open up when the buddy is inside, and fade when it is behind
     for (const b of blds) { const c = b.inside(P.x, P.z) || (S.over && b === main) ? 1 : 0; b.cut += (c - b.cut) * Math.min(1, dt * 7); const e = b.cut; b.roof.position.y = e * 5; b.front.scale.y = b === main ? 1 : 1 - .86 * e; b.back.scale.y = 1 - .45 * e; b.roof.visible = e < .93; b.root.visible = !(S.over && b !== main && b.def.z > main.def.z); const gh = b.behind(P.x, P.z) ? .28 : 1; b.ghost += (gh - b.ghost) * Math.min(1, dt * 8); const o = b.ghost; if (Math.abs((b.op || 1) - Math.min(o, 1)) > .004 || b.rc !== e) { b.op = o; b.rc = e; const tr = o < .985; b.mats.forEach(q2 => { if (q2.transparent !== tr) { q2.transparent = tr; q2.depthWrite = !tr; q2.needsUpdate = true; } q2.opacity = tr ? o : 1; }); b.roof.children.forEach(x => { const t2 = tr || e > .02; if (x.material.transparent !== t2) { x.material.transparent = t2; x.material.needsUpdate = true; } x.material.opacity = Math.min(o, 1 - e); }); } }
     // camera
@@ -738,7 +746,7 @@ MR.start = function (r, area, api, env) {
     // the action button, idle help and the arrow
     cand = null; if (!S.busy) { let bd = 9; for (const u of uses) if (u.on()) { const d = Math.hypot(u.x - P.x, u.z - P.z); if (d < (u.reach || REACH) && d < bd) { bd = d; cand = u; } } } const id = cand ? cand.id : ''; if (actB.dataset.u !== id || actB.hidden === !!cand) { actB.dataset.u = id; actB.hidden = !cand; if (cand) actB.innerHTML = env.pic(cand.icon); }
     if (cand && cand.g && cand.kind === 'spot' && !calm) cand.g.rotation.y = Math.sin(P.t * 14) * .05;
-    if (!S.busy && S.phase === 'search' && !pz.some(u => u.live)) { S.idle += dt; if (S.idle > 20) { const n = nearest(targets()); if (n && Math.floor(S.idle * 2) !== Math.floor((S.idle - dt) * 2)) burst(n.x, 1.3, n.z, 4, STARS, 3); } }
+    if (!S.busy && S.phase === 'search' && !pz.some(u => u.live) || M && !S.busy && S.phase === 'hunt') { S.idle += dt; if (S.idle > 20) { const n = nearest(targets()); if (n && Math.floor(S.idle * 2) !== Math.floor((S.idle - dt) * 2)) burst(n.x, 1.3, n.z, 4, STARS, 3); } }
     if (guideT > 0 && guideU && !S.busy) { guideT -= dt; guide.visible = guideU.on(); guide.position.set(P.x, 2.5 + Math.sin(P.t * 6) * .12, P.z); guide.rotation.y = Math.atan2(guideU.x - P.x, guideU.z - P.z); } else guide.visible = false;
   }
   function loop(now) { if (dead) return; raf = requestAnimationFrame(loop); if (!cv.isConnected) { stop(); return; } const ms = now - (last || now); last = now; if (env.paused() || document.hidden) return; tick(Math.min(.05, ms / 1000)); ren.render(scene, cam);
@@ -750,7 +758,11 @@ MR.start = function (r, area, api, env) {
   raf = requestAnimationFrame(loop);
 
   /* ---- story ---- */
-  goal('Mystery World: ? ? ?');
+  if (L.mission) M = MR.mission({ T, W, scene, ren, cam, kit, L, r, S, P, uses, sol, me, blds, main, env, api, root, q, cv, later, tween, burst, snd, note, say, tell, goal, card, sprite, label, makeBuddy: (look, shirt) => makeBuddy(T, kit, look, shirt), poseBuddy, picture, collect, showSymbol, clearMist, cheer, codePad, lidMove, STARS, hits, pool, doorU, padlock, gz, aim, calm, jumpB, track, regrid: () => { grid = makeGrid(L, sol); }, path: (a, b, c, d) => grid.path(a, b, c, d), goTo, use });
+  if (W.BI_DEBUG && M) W.BI_DEBUG.run.M = M;
+  goal('Mystery World: ? ? ?'); if (M) { later(M.start, calm ? 900 : 2700); return; }
   later(() => picture(r.peek, () => { S.phase = 'search'; tell('Find the lost things! 0 of 5', 'The picture is gone! Run and find those five things. Open boxes, look in the houses, and look behind them too!'); }), calm ? 900 : 2700);
 };
+/* the worlds and missions of levels 21-50 live in their own files and use these */
+MR.lib = { rnd, pick, shuffle, sample, clamp, SITE, PLANS, PROPS, SITES, TREES, STYLES, LOOKS, HIDE, LAYOUTS, GROUPS, SYMS, TILES, BCOL, BPIC, WORDS, world, bird, stones, at2, shootPlan, REACH };
 })(typeof window !== 'undefined' ? window : globalThis);

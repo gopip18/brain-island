@@ -11,7 +11,7 @@ import streamlit as st
 HERE = Path(__file__).parent
 GAME = HERE / "brain-island.html"
 # 3D pictures, the 3D library, and the Mystery Runner game
-SCRIPTS = [HERE / n for n in ("brain-island-images.js", "brain-island-3d.js", "mystery-runner.js")]
+SCRIPTS = [HERE / n for n in ("brain-island-images.js", "brain-island-3d.js", "mystery-runner.js", "mystery-worlds.js", "mystery-missions.js")]
 
 st.set_page_config(
     page_title="Brain Island – Learning Games for Kids",
